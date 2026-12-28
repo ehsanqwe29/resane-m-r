@@ -1,0 +1,35 @@
+# systemd unit for a non-Docker deployment (nginx handles TLS in front of it).
+#   sudo cp deploy/resane123.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now resane123
+[Unit]
+Description=Resane123 site and request API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=resane123
+Group=resane123
+WorkingDirectory=/opt/resane123
+EnvironmentFile=/etc/resane123.env
+ExecStartPre=/usr/bin/node /opt/resane123/server/runtime.mjs
+ExecStart=/usr/bin/node /opt/resane123/server/index.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/resane123
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=resane123
+
+[Install]
+WantedBy=multi-user.target

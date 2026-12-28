@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت | گروه جهادی رسانه تراز انقلاب اسلامی</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --admin-primary: #157458;
+            --admin-dark: #0e3026;
+            --admin-bg: #f0f4f3;
+            --admin-card: #ffffff;
+            --admin-text: #2c3e50;
+            --admin-border: #e0e0e0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+        body { background-color: var(--admin-bg); color: var(--admin-text); direction: rtl; display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .admin-sidebar { width: 280px; background: var(--admin-dark); color: #fff; display: flex; flex-direction: column; padding: 20px; }
+        .admin-brand { font-size: 1.1rem; font-weight: 700; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; text-align: center; }
+        .admin-menu { list-style: none; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+        .admin-menu li a { color: #cfd8dc; text-decoration: none; padding: 12px 15px; border-radius: 8px; display: block; transition: 0.3s; font-size: 0.95rem; }
+        .admin-menu li a:hover, .admin-menu li a.active { background: var(--admin-primary); color: #fff; }
+        .admin-logout { background: #e74c3c; color: #fff; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 600; width: 100%; text-align: center; }
+
+        /* Main Content */
+        .admin-main { flex-grow: 1; display: flex; flex-direction: column; }
+        .admin-header { background: #fff; padding: 15px 30px; border-bottom: 1px solid var(--admin-border); display: flex; justify-content: space-between; align-items: center; }
+        .admin-content { padding: 30px; overflow-y: auto; flex-grow: 1; }
+        
+        /* Cards & Tables */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--admin-card); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-right: 5px solid var(--admin-primary); }
+        .stat-card h3 { font-size: 0.9rem; color: #7f8c8d; margin-bottom: 8px; }
+        .stat-card .number { font-size: 1.8rem; font-weight: 700; color: var(--admin-dark); }
+        
+        .admin-section { background: var(--admin-card); border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px; display: none; }
+        .admin-section.active { display: block; }
+        .admin-section h2 { margin-bottom: 20px; font-size: 1.2rem; color: var(--admin-dark); border-bottom: 2px solid var(--admin-bg); padding-bottom: 10px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px 15px; text-align: right; border-bottom: 1px solid var(--admin-border); font-size: 0.9rem; }
+        th { background: #f8f9fa; color: var(--admin-dark); font-weight: 700; }
+        tr:hover { background: #fafafa; }
+        
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-success { background: #d4edda; color: #155724; }
+        
+        .btn-action { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 600; margin-left: 5px; }
+        .btn-primary { background: var(--admin-primary); color: #fff; }
+        .btn-danger { background: #e74c3c; color: #fff; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid var(--admin-border); border-radius: 8px; font-family: inherit; }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+    </style>
+</head>
+<body>
+
+    <!-- منوی کناری ادمین -->
+    <aside class="admin-sidebar">
+        <div class="admin-brand">مدیریت رسانه تراز انقلاب</div>
+        <ul class="admin-menu">
+            <li><a href="javascript:void(0)" class="active" onclick="switchAdminTab('dashboard', this)">📊 داشبورد و آمار</a></li>
+            <li><a href="javascript:void(0)" onclick="switchAdminTab('users', this)">👥 مدیریت کاربران</a></li>
+            <li><a href="javascript:void(0)" onclick="switchAdminTab('tickets', this)">💬 تیکت‌های پشتیبانی</a></li>
+            <li><a href="javascript:void(0)" onclick="switchAdminTab('settings', this)">⚙️ تنظیمات سایت</a></li>
+            <li style="margin-top: auto;"><a href="index.html" style="background: rgba(255,255,255,0.05);">← بازگشت به سایت اصلی</a></li>
+        </ul>
+        <button class="admin-logout" onclick="adminLogout()">خروج از ادمین</button>
+    </aside>
+
+    <!-- محتوای اصلی -->
+    <main class="admin-main">
+        <header class="admin-header">
+            <h2>پنل کنترل مرکزی</h2>
+            <span id="adminCurrentDate">پنج‌شنبه ۱۴ آبان ۱۴۰۵</span>
+        </header>
+
+        <div class="admin-content">
+            
+            <!-- تب داشبورد -->
+            <div class="admin-section active" id="sec-dashboard">
+                <h2>خلاصه وضعیت سامانه</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>کل کاربران ثبت‌نامی</h3>
+                        <div class="number" id="statTotalUsers">۰</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>تیکت‌های در انتظار پاسخ</h3>
+                        <div class="number" id="statPendingTickets">۰</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>بازدید کل سایت</h3>
+                        <div class="number" id="statTotalVisits">۰</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تب مدیریت کاربران -->
+            <div class="admin-section" id="sec-users">
+                <h2>لیست کاربران سایت</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>نام کاربر</th>
+                            <th>شماره همراه</th>
+                            <th>استان / ایمیل</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersTableBody">
+                        <!-- بارگذاری پویا -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- تب تیکت‌های پشتیبانی -->
+            <div class="admin-section" id="sec-tickets">
+                <h2>تیکت‌های ارسالی کاربران</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>موضوع</th>
+                            <th>متن پیام</th>
+                            <th>وضعیت</th>
+                            <th>پاسخ ادمین</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTicketsTableBody">
+                        <!-- بارگذاری پویا -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- تب تنظیمات سایت -->
+            <div class="admin-section" id="sec-settings">
+                <h2>تنظیمات عمومی سایت</h2>
+                <form onsubmit="saveSiteSettings(event)">
+                    <div class="form-group">
+                        <label>متن بنر متحرک (Ticker)</label>
+                        <input type="text" id="settingTickerText" class="form-control" value="پیام رسانه تراز انقلاب اسلامی: روایت حقایق با عزم انقلابی...">
+                    </div>
+                    <div class="form-group">
+                        <label>شماره تماس پشتیبانی</label>
+                        <input type="text" id="settingPhone" class="form-control" value="02166981733">
+                    </div>
+                    <div class="form-group">
+                        <label>شماره همراه مدیریت</label>
+                        <input type="text" id="settingMobile" class="form-control" value="09106869970">
+                    </div>
+                    <button type="submit" class="btn-action btn-primary">ذخیره تغییرات تنظیمات</button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // سوئیچ بین تب‌های پنل
+        function switchAdminTab(tabId, el) {
+            document.querySelectorAll('.admin-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.admin-menu a').forEach(a => a.classList.remove('active'));
+            
+            document.getElementById('sec-' + tabId).classList.add('active');
+            if(el) el.classList.add('active');
+
+            if(tabId === 'users') loadAdminUsers();
+            if(tabId === 'tickets') loadAdminTickets();
+            if(tabId === 'dashboard') loadAdminStats();
+        }
+
+        // بارگذاری آمار
+        function loadAdminStats() {
+            const user = JSON.parse(localStorage.getItem('taraz_auth_user')) || {name: 'کاربر'};
+            const tickets = JSON.parse(localStorage.getItem('taraz_user_tickets')) || [];
+            const visits = localStorage.getItem('taraz_total_visits') || '1420';
+            
+            document.getElementById('statTotalUsers').innerText = user ? '1' : '0';
+            document.getElementById('statPendingTickets').innerText = tickets.filter(t => t.status === 'در انتظار پاسخ').length;
+            document.getElementById('statTotalVisits').innerText = visits;
+        }
+
+        // بارگذاری کاربران
+        function loadAdminUsers() {
+            const tbody = document.getElementById('adminUsersTableBody');
+            const user = JSON.parse(localStorage.getItem('taraz_auth_user'));
+            
+            if(!user) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">کاربری یافت نشد.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = `
+                <tr>
+                    <td>${user.name || 'نامشخص'}</td>
+                    <td>${user.phone || 'نامشخص'}</td>
+                    <td>${user.province || 'تهران'} (${user.email || 'بدون ایمیل'})</td>
+                    <td>
+                        <button class="btn-action btn-danger" onclick="deleteUser()">حذف کاربر</button>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // حذف کاربر
+        function deleteUser() {
+            if(confirm('آیا از حذف این کاربر اطمینان دارید؟')) {
+                localStorage.removeItem('taraz_auth_user');
+                localStorage.removeItem('taraz_auth_logged_in');
+                loadAdminUsers();
+                loadAdminStats();
+                alert('کاربر با موفقیت حذف شد.');
+            }
+        }
+
+        // بارگذاری تیکت‌ها برای ادمین
+        function loadAdminTickets() {
+            const tbody = document.getElementById('adminTicketsTableBody');
+            const tickets = JSON.parse(localStorage.getItem('taraz_user_tickets')) || [];
+
+            if(tickets.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">هیچ تیکتی ثبت نشده است.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = tickets.map((t, idx) => `
+                <tr>
+                    <td><strong>${t.subject}</strong><br><small>${t.date || ''}</small></td>
+                    <td>${t.body}</td>
+                    <td><span class="badge ${t.status === 'پاسخ داده شد' ? 'badge-success' : 'badge-warning'}">${t.status}</span></td>
+                    <td>${t.adminReply || 'هنوز پاسخی داده نشده است.'}</td>
+                    <td>
+                        <button class="btn-action btn-primary" onclick="replyTicket(${idx})">پاسخ به تیکت</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // پاسخ ادمین به تیکت
+        function replyTicket(index) {
+            const tickets = JSON.parse(localStorage.getItem('taraz_user_tickets')) || [];
+            const replyText = prompt('متن پاسخ ادمین به این تیکت را وارد کنید:');
+            
+            if(replyText) {
+                tickets[index].adminReply = replyText;
+                tickets[index].status = 'پاسخ داده شد';
+                localStorage.setItem('taraz_user_tickets', JSON.stringify(tickets));
+                loadAdminTickets();
+                loadAdminStats();
+                alert('پاسخ ثبت شد و در داشبورد کاربر قابل مشاهده است.');
+            }
+        }
+
+        // ذخیره تنظیمات سایت
+        function saveSiteSettings(e) {
+            e.preventDefault();
+            const ticker = document.getElementById('settingTickerText').value;
+            const phone = document.getElementById('settingPhone').value;
+            const mobile = document.getElementById('settingMobile').value;
+            
+            localStorage.setItem('taraz_site_ticker', ticker);
+            localStorage.setItem('taraz_site_phone', phone);
+            localStorage.setItem('taraz_site_mobile', mobile);
+            
+            alert('تنظیمات سایت با موفقیت ذخیره شد.');
+        }
+
+        function adminLogout() {
+            window.location.href = 'index.html';
+        }
+
+        // اجرای اولیه هنگام لود صفحه
+        window.onload = function() {
+            loadAdminStats();
+        }
+    </script>
+</body>
+</html>

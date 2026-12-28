@@ -1,0 +1,52 @@
+{
+  "name": "گروه جهادی رسانه تراز انقلاب اسلامی",
+  "shortName": "رسانه تراز",
+  "monogram": "ت",
+  "tagline": "برای تحقق رسانه تراز انقلاب اسلامی، به نفر نیاز داریم نه اثر!",
+  "description": "قرارگاه مردمی تربیت انسان‌رسانه؛ کارگاه‌های تخصصی رسانه، رویدادهای میم‌رسانه و سامانه جشنواره‌ها برای فعالان جهاد تبیین.",
+  "locale": "fa-IR",
+  "themeColor": "#0b3a2e",
+  "contact": {
+    "phone": "۰۲۱-۶۶۹۸۱۷۳۳",
+    "phoneHref": "+982166981733",
+    "mobile": "۰۹۱۰-۶۸۶۹۹۷۰",
+    "mobileHref": "+989106869970",
+    "whatsapp": "989106869970",
+    "address": "تهران، قرارگاه مرکزی رسانه تراز",
+    "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷"
+  },
+  "nav": [
+    { "key": "home", "label": "خانه", "href": "index.html" },
+    { "key": "festivals", "label": "سامانه جشنواره‌ها", "href": "festivals.html", "feature": true },
+    { "key": "workshops", "label": "کارگاه‌ها", "href": "workshops.html" },
+    { "key": "library", "label": "کتابخانه", "href": "magazine.html" },
+    { "key": "gallery", "label": "گالری", "href": "gallery.html" },
+    { "key": "faeraneh", "label": "فائرانه", "href": "faeraneh.html" },
+    { "key": "about", "label": "دیباچه", "href": "dibacheh.html" }
+  ],
+  "bottomNav": [
+    { "key": "home", "label": "خانه", "href": "index.html", "icon": "home" },
+    { "key": "festivals", "label": "جشنواره‌ها", "href": "festivals.html", "icon": "trophy" },
+    { "key": "workshops", "label": "کارگاه‌ها", "href": "workshops.html", "icon": "clapper" },
+    { "key": "request", "label": "درخواست", "href": "mim-request.html", "icon": "send" }
+  ],
+  "footerLinks": [
+    { "label": "دیباچه و مرام‌نامه", "href": "dibacheh.html" },
+    { "label": "کارگاه‌ها و دوره‌ها", "href": "workshops.html" },
+    { "label": "درخواست رویداد میم‌رسانه", "href": "mim-request.html" },
+    { "label": "کتابخانه و کتاب زیست رسانه‌ای", "href": "magazine.html" },
+    { "label": "پرسش‌های متداول", "href": "faq.html" },
+    { "label": "گالری و گزارش تصویری", "href": "gallery.html" }
+  ],
+  "stats": [
+    { "value": "۴۵+", "label": "کارگاه و دوره برگزارشده" },
+    { "value": "۱٬۲۰۰+", "label": "دانش‌پژوه و انسان‌رسانه" },
+    { "value": "۱۸", "label": "استان و منطقه تحت پوشش" }
+  ],
+  "audience": [
+    "مساجد و تشکل‌های مردمی",
+    "مدارس و مراکز آموزشی",
+    "ادارات و نهادهای فرهنگی",
+    "هسته‌های دانشجویی و بانوان رسانه"
+  ]
+}

@@ -1,0 +1,8 @@
+# Demo runtime data (regenerated from the built-in fake seed on start)
+data/*.ndjson
+*.log
+
+# Local env / deps if a host or user adds them
+.env
+.env.local
+node_modules/

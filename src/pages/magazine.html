@@ -1,0 +1,127 @@
+<!--meta {
+  "path": "magazine.html",
+  "title": "کتابخانه رسانه‌ای | کتاب زیست رسانه‌ای و فیلم دوره‌ها",
+  "description": "کتاب «زیست رسانه‌ای»، فیلم‌های ضبط‌شده دوره‌های آموزشی و منابع آموزشی گروه جهادی رسانه تراز؛ ثبت درخواست تهیه.",
+  "nav": "library"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body data-whatsapp="{{site.contact.whatsapp}}">
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="library-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumb">
+          <li><a href="index.html">خانه</a></li>
+          <li aria-current="page">کتابخانه</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">منابع آموزشی</span>
+        <h1 id="library-title">کتابخانه رسانه‌ای قرارگاه</h1>
+        <p class="lead">
+          کتاب «زیست رسانه‌ای» و فیلم‌های ضبط‌شده دوره‌ها؛ برای تهیه هر منبع، درخواست خود را ثبت کنید تا کارشناسان
+          ما موجودی، هزینه و شیوه ارسال را اعلام کنند.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="book-title">
+    <div class="container split">
+      <div class="stack">
+        <article class="book-card">
+          <div class="book-card__cover">
+            <img src="assets/images/book-zist-resanei.webp" width="520" height="347" loading="lazy" decoding="async"
+              alt="جلد کتاب زیست رسانه‌ای">
+          </div>
+          <div class="book-card__body">
+            <span class="tag">کتاب</span>
+            <h2 class="card__title" id="book-title">زیست رسانه‌ای</h2>
+            <p class="card__text">
+              راهنمای فعالان رسانه برای حضور مسئولانه و اثرگذار در فضای مجازی؛ از مبانی سواد رسانه‌ای تا
+              کنشگری در شبکه‌های اجتماعی.
+            </p>
+            <ul class="feature-list">
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg> مناسب فعالان هسته‌های رسانه‌ای، مربیان و دانش‌پژوهان دوره‌ها</li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg> تهیه نسخه چاپی از طریق دفتر مرکزی</li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg> قیمت و موجودی هنگام تماس اعلام می‌شود</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="card__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-play"></use></svg></span>
+          <h2 class="card__title">فیلم‌های ضبط‌شده دوره‌ها</h2>
+          <p class="card__text">
+            نسخه ضبط‌شده کارگاه‌های «انسان‌رسانه تراز»، «موبایل‌گرافی و کپ‌کات» و «روایت و مصاحبه» برای کسانی که
+            امکان حضور در دوره را نداشته‌اند. فهرست کامل و هزینه دسترسی هنگام تماس اعلام می‌شود.
+          </p>
+          <div class="card__footer">
+            <span class="tag">قیمت: استعلام</span>
+            <a class="btn btn--outline btn--sm" href="workshops.html">سرفصل دوره‌ها</a>
+          </div>
+        </article>
+      </div>
+
+      <aside class="stack">
+        <div class="card" id="order">
+          <h2 class="card__title">درخواست تهیه منبع</h2>
+          <p class="card__text">فرم زیر را تکمیل کنید؛ پس از ثبت، همکاران ما برای هماهنگی تماس می‌گیرند.</p>
+          <form class="form" data-api-form data-kind="library-order" novalidate>
+            <label class="field">
+              <span class="field__label">منبع درخواستی</span>
+              <select class="field__control" name="item" required>
+                <option value="">انتخاب کنید…</option>
+                <option value="کتاب زیست رسانه‌ای">کتاب زیست رسانه‌ای</option>
+                <option value="فیلم‌های دوره انسان‌رسانه تراز">فیلم‌های دوره انسان‌رسانه تراز</option>
+                <option value="فیلم‌های موبایل‌گرافی و کپ‌کات">فیلم‌های موبایل‌گرافی و کپ‌کات</option>
+                <option value="فیلم‌های روایت و مصاحبه">فیلم‌های روایت و مصاحبه</option>
+              </select>
+              <span class="field__error" data-error-for="item"></span>
+            </label>
+            <label class="field">
+              <span class="field__label">نام و نام خانوادگی</span>
+              <input class="field__control" type="text" name="fullName" autocomplete="name" required data-rule="name">
+              <span class="field__error" data-error-for="fullName"></span>
+            </label>
+            <label class="field">
+              <span class="field__label">شماره همراه</span>
+              <input class="field__control" type="tel" name="mobile" inputmode="numeric" autocomplete="tel" maxlength="11"
+                placeholder="۰۹۱۲۳۴۵۶۷۸۹" required data-rule="mobile">
+              <span class="field__error" data-error-for="mobile"></span>
+            </label>
+            <label class="field">
+              <span class="field__label">توضیح <span class="field__optional">(اختیاری)</span></span>
+              <textarea class="field__control" name="message" rows="3" maxlength="500"></textarea>
+            </label>
+            <button class="btn btn--primary btn--block" type="submit" data-submit>ثبت درخواست</button>
+            <p class="notice" data-form-notice role="status" aria-live="polite"></p>
+            <p class="form-note">اطلاعات شما فقط برای هماهنگی تهیه منبع استفاده می‌شود.</p>
+          </form>
+          <div class="card card--flat" data-form-success hidden>
+            <h3 tabindex="-1">درخواست شما ثبت شد</h3>
+            <p>کد پیگیری: <strong data-result-reference>—</strong></p>
+            <p class="muted">همکاران ما در ساعات اداری برای هماهنگی با شما تماس می‌گیرند.</p>
+            <a class="btn btn--outline btn--sm" data-result-whatsapp href="https://wa.me/{{site.contact.whatsapp}}" rel="noopener">پیگیری در واتساپ</a>
+          </div>
+        </div>
+        <div class="aside-card">
+          <h3>پرداخت و ارسال</h3>
+          <p class="muted">
+            سفارش‌ها پس از تأیید موجودی و اعلام هزینه، از طریق دفتر مرکزی و با رسید رسمی انجام می‌شود. این صفحه
+            درگاه پرداخت آنلاین ندارد.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

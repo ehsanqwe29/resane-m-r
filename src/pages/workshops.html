@@ -1,0 +1,165 @@
+<!--meta {
+  "path": "workshops.html",
+  "title": "کارگاه‌های آموزشی میم‌رسانه | گروه جهادی رسانه تراز",
+  "description": "دوره‌های تخصصی رسانه: انسان‌رسانه تراز، موبایل‌گرافی و تدوین، روایت و مصاحبه. سرفصل‌ها، مدت دوره و ثبت‌نام برخط.",
+  "nav": "workshops",
+  "script": "workshops.js"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body data-whatsapp="{{site.contact.whatsapp}}">
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="workshops-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumb">
+          <li><a href="index.html">خانه</a></li>
+          <li aria-current="page">کارگاه‌ها</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">تربیت انسان‌رسانه، از مسجد تا میدان</span>
+        <h1 id="workshops-title">کارگاه‌های تخصصی و مهارتی رسانه</h1>
+        <p class="lead">
+          دوره‌های فشرده، کاربردی و پروژه‌محور برای فعالان فرهنگی، مساجد، تشکل‌های دانشجویی و علاقه‌مندان به
+          نقش‌آفرینی در جهاد تبیین و روایت.
+        </p>
+        <div class="page-head__actions">
+          <a class="btn btn--primary" href="#workshop-list">مشاهده دوره‌ها</a>
+          <a class="btn btn--outline" href="mim-request.html">درخواست کارگاه اختصاصی</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="workshop-stats-title">
+    <div class="container">
+      <h2 class="visually-hidden" id="workshop-stats-title">آمار دوره‌های برگزارشده</h2>
+      <ul class="stat-grid">{{render.stats}}</ul>
+    </div>
+  </section>
+
+  <section class="section" id="workshop-list" aria-labelledby="list-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">فهرست دوره‌ها</span>
+        <div class="section-head__title">
+          <h2 id="list-title">دوره‌های در حال ثبت‌نام</h2>
+          <p class="lead">برای دیدن سرفصل‌ها، هر دوره را باز کنید. ظرفیت دوره‌ها محدود است.</p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="filter-bar">
+          <label class="field filter-bar__search">
+            <span class="field__label">جست‌وجوی دوره</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
+            <input class="field__control" type="search" data-workshop-search placeholder="نام دوره، مدرس یا موضوع…"
+              autocomplete="off" aria-controls="workshop-cards">
+          </label>
+          <div class="chip-list" role="group" aria-label="فیلتر دسته‌بندی">{{render.workshopChips}}</div>
+          <p class="filter-result" role="status" aria-live="polite">
+            <span data-workshop-count>۳</span> دوره نمایش داده می‌شود.
+          </p>
+        </div>
+
+        <div class="grid grid--2" id="workshop-cards" data-workshop-list>{{render.workshopCards}}</div>
+
+        <div class="empty" data-workshop-empty hidden>
+          <p class="empty__title">دوره‌ای با این مشخصات پیدا نشد</p>
+          <p>کلمات جست‌وجو یا دسته‌بندی را تغییر دهید، یا درخواست برگزاری دوره در مجموعه خود را ثبت کنید.</p>
+          <a class="btn btn--outline btn--sm" href="mim-request.html">ثبت درخواست برگزاری</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" aria-labelledby="host-title">
+    <div class="container">
+      <div class="cta-panel">
+        <div>
+          <h2 id="host-title">کارگاه را به مسجد یا پایگاه خود ببرید</h2>
+          <p>
+            تیم جهادی میم‌رسانه آمادگی دارد اساتید و تجهیزات کارگاهی را به مجموعه یا شهر شما اعزام کند. مدارس و
+            مساجد از تسهیلات و سوبسید جهادی بهره‌مند می‌شوند.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="mim-request.html">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-send"></use></svg>
+            <span>ثبت درخواست میزبانی</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="dialog" data-signup-dialog aria-labelledby="signup-title">
+  <div class="dialog__panel">
+    <div class="dialog__head">
+      <h2 id="signup-title" data-signup-heading>ثبت‌نام در کارگاه</h2>
+      <form method="dialog">
+        <button class="dialog__close" type="submit" aria-label="بستن پنجره">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+        </button>
+      </form>
+    </div>
+    <p class="muted">دوره انتخاب‌شده: <strong data-signup-workshop>—</strong></p>
+    <form class="form" data-api-form data-kind="workshop-signup" novalidate>
+      <input type="hidden" name="workshop" value="">
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label">نام و نام خانوادگی</span>
+          <input class="field__control" type="text" name="fullName" autocomplete="name" required data-rule="name">
+          <span class="field__error" data-error-for="fullName"></span>
+        </label>
+        <label class="field">
+          <span class="field__label">شماره همراه</span>
+          <input class="field__control" type="tel" name="mobile" inputmode="numeric" autocomplete="tel" maxlength="11"
+            placeholder="۰۹۱۲۳۴۵۶۷۸۹" required data-rule="mobile">
+          <span class="field__error" data-error-for="mobile"></span>
+        </label>
+        <label class="field">
+          <span class="field__label">شهر <span class="field__optional">(اختیاری)</span></span>
+          <input class="field__control" type="text" name="city" autocomplete="address-level2">
+        </label>
+        <label class="field">
+          <span class="field__label">توضیح <span class="field__optional">(اختیاری)</span></span>
+          <input class="field__control" type="text" name="message" maxlength="300">
+        </label>
+      </div>
+      <label class="checkbox">
+        <input type="checkbox" name="consent" required>
+        <span>اطلاعات من برای هماهنگی ثبت‌نام در اختیار قرارگاه قرار گیرد.</span>
+      </label>
+      <span class="field__error" data-error-for="consent"></span>
+      <div class="btn-row">
+        <button class="btn btn--primary" type="submit" data-submit>ارسال درخواست ثبت‌نام</button>
+      </div>
+      <p class="notice" data-form-notice role="status" aria-live="polite"></p>
+      <p class="form-note">پس از ثبت، کارشناس آموزش برای تأیید ظرفیت و هماهنگی با شما تماس می‌گیرد.</p>
+    </form>
+    <div class="card card--flat" data-form-success hidden>
+      <h3 tabindex="-1">درخواست ثبت‌نام شما ثبت شد</h3>
+      <p>کد پیگیری: <strong data-result-reference>—</strong></p>
+      <p class="muted">کارشناس آموزش در ساعات اداری با شما تماس می‌گیرد. برای پیگیری سریع‌تر می‌توانید پیام واتساپ بفرستید.</p>
+      <div class="btn-row">
+        <a class="btn btn--outline btn--sm" data-result-whatsapp href="https://wa.me/{{site.contact.whatsapp}}" rel="noopener">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-message"></use></svg>
+          <span>پیگیری در واتساپ</span>
+        </a>
+        <form method="dialog"><button class="btn btn--primary btn--sm" type="submit">بستن</button></form>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

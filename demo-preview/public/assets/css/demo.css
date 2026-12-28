@@ -1,0 +1,43 @@
+/* Demo-preview only: a slim, clearly labelled strip injected by demo-preview/server.mjs.
+   Colours reuse the Resane123 deep-green identity so the mirror keeps its original look. */
+.demo-preview-banner {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.9rem;
+  background: #0b3a2e;
+  color: #ffffff;
+  border-bottom: 2px solid #d9a441;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  text-align: center;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.18);
+}
+
+.demo-preview-banner strong {
+  color: #ffd88a;
+  font-weight: 800;
+}
+
+body {
+  padding-top: 2.75rem;
+}
+
+@media (max-width: 640px) {
+  .demo-preview-banner {
+    min-height: 3rem;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.72rem;
+    line-height: 1.55;
+  }
+
+  body {
+    padding-top: 3.35rem;
+  }
+}

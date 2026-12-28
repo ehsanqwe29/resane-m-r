@@ -1,0 +1,35 @@
+{
+  "name": "resane123",
+  "version": "2.1.0",
+  "description": "گروه جهادی رسانه تراز انقلاب اسلامی — وب‌سایت عمومی و بخش سامانه جشنواره‌ها",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:strict": "node tools/build.mjs --strict",
+    "dev": "node server/index.mjs",
+    "start": "node server/index.mjs",
+    "admin:hash": "node scripts/admin-password.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "verify": "node tools/build.mjs && node --test \"test/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/e3030136-sys/Resane123.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/e3030136-sys/Resane123/issues"
+  },
+  "homepage": "https://github.com/e3030136-sys/Resane123#readme",
+  "devDependencies": {
+    "@fontsource-variable/vazirmatn": "^5.3.1",
+    "node-html-parser": "^9.0.23"
+  },
+  "type": "module",
+  "private": true
+}

@@ -1,0 +1,166 @@
+/* ---------------------------------------------------------------------------
+   01-tokens.css — design tokens
+   Identity preserved from the original site: deep revolutionary green, rose
+   (فائرانه / میم‌رسانه accents), warm sand paper tones. Vazirmatn, self-hosted.
+   --------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E,
+    U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27,
+    U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F,
+    U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64,
+    U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B,
+    U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* brand — green */
+  --green-950: #05201a;
+  --green-900: #0b3a2e;
+  --green-800: #0f4a39;
+  --green-700: #157458;
+  --green-600: #1a8a68;
+  --green-500: #22a37c;
+  --green-200: #bfe3d5;
+  --green-100: #dff0e9;
+  --green-50: #f1f8f5;
+
+  /* accent — rose (میراث بصری میم‌رسانه و فائرانه) */
+  --rose-700: #7a283e;
+  --rose-600: #982851;
+  --rose-500: #c83f76;
+  --rose-200: #f2d5e0;
+  --rose-100: #fce8f0;
+  --rose-50: #fff7fa;
+
+  /* supporting gold for festival status and awards */
+  --gold-700: #7a5c12;
+  --gold-600: #a8842a;
+  --gold-500: #c9a227;
+  --gold-200: #f0e2b8;
+  --gold-100: #fbf3d9;
+
+  /* neutrals — warm paper */
+  --sand-50: #fbf9f4;
+  --sand-100: #f5f1e6;
+  --sand-200: #e8e1d0;
+  --ink-900: #101b17;
+  --ink-800: #1c2a24;
+  --ink-700: #2b3d35;
+  --ink-500: #52645c;
+  --ink-400: #6d7f77;
+
+  --surface: #ffffff;
+  --surface-soft: var(--sand-50);
+  --surface-muted: #f3f7f5;
+  --line: rgba(11, 58, 46, 0.12);
+  --line-strong: rgba(11, 58, 46, 0.24);
+
+  /* semantic text on dark surfaces */
+  --on-dark: #f4f9f6;
+  --on-dark-muted: rgba(233, 244, 238, 0.76);
+
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(6, 32, 26, 0.06);
+  --shadow-sm: 0 2px 10px -4px rgba(6, 32, 26, 0.14), 0 1px 2px rgba(6, 32, 26, 0.05);
+  --shadow-md: 0 16px 34px -22px rgba(6, 32, 26, 0.45), 0 2px 8px -4px rgba(6, 32, 26, 0.1);
+  --shadow-lg: 0 34px 70px -34px rgba(6, 32, 26, 0.5), 0 10px 26px -18px rgba(6, 32, 26, 0.24);
+  --shadow-brand: 0 16px 30px -16px rgba(21, 116, 88, 0.6);
+  --shadow-rose: 0 16px 30px -16px rgba(200, 63, 118, 0.5);
+
+  --font-sans: "Vazirmatn", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+
+  /* fluid type scale — no media queries needed for legibility */
+  --fs-2xs: 0.72rem;
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.88rem;
+  --fs-base: clamp(0.95rem, 0.92rem + 0.16vw, 1.02rem);
+  --fs-body-lg: clamp(1rem, 0.96rem + 0.24vw, 1.1rem);
+  --fs-lead: clamp(1.05rem, 0.98rem + 0.42vw, 1.25rem);
+  --fs-h3: clamp(1.12rem, 1.04rem + 0.4vw, 1.35rem);
+  --fs-h2: clamp(1.4rem, 1.16rem + 1.05vw, 2.1rem);
+  --fs-h1: clamp(1.72rem, 1.28rem + 2.1vw, 3.05rem);
+  --fs-stat: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem);
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.25rem;
+  --space-xl: 3.25rem;
+  --space-2xl: clamp(3rem, 6vw, 5rem);
+
+  --container: 78rem;
+  --container-narrow: 52rem;
+  --gutter: clamp(1rem, 4.5vw, 2.25rem);
+  --header-h: 4rem;
+  --bottom-nav-h: 4.25rem;
+
+  --ease-out: cubic-bezier(0.22, 0.68, 0.28, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-1: 0.16s;
+  --dur-2: 0.28s;
+  --dur-3: 0.45s;
+
+  --z-header: 60;
+  --z-drawer: 80;
+  --z-dialog: 90;
+  --z-toast: 100;
+
+  color-scheme: light;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --header-h: 4.75rem;
+  }
+}
+
+/* Dark panels reuse the same tokens with an inverted surface contract. */
+.on-dark {
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-soft: rgba(255, 255, 255, 0.04);
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --ink-900: var(--on-dark);
+  --ink-800: var(--on-dark);
+  --ink-700: var(--on-dark);
+  --ink-500: var(--on-dark-muted);
+  --ink-400: var(--on-dark-muted);
+  color: var(--on-dark);
+}

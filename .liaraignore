@@ -1,0 +1,15 @@
+# Liara static hosting: publish the built site only.
+src/
+tools/
+test/
+server/
+deploy/
+docs/
+legacy/
+node_modules/
+data/
+package.json
+package-lock.json
+Dockerfile
+docker-compose.yml
+*.rar
