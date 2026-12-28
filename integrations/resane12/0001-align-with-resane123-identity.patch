@@ -1,0 +1,118 @@
+diff --git a/.env.example b/.env.example
+index 6affa30..fb9e832 100644
+--- a/.env.example
++++ b/.env.example
+@@ -33,3 +33,6 @@ TRUST_PROXY_HOPS=1
+ # --- docker compose only ----------------------------------------------------
+ POSTGRES_PASSWORD=CHANGE_ME
+ DOMAIN=festival.example.ir
++
++# Public origin of the main site (Resane123), enables the "سایت اصلی" link
++MAIN_SITE_URL=
+diff --git a/next.config.ts b/next.config.ts
+index 8b1b3ba..da4f7f6 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
+         headers: [
+           { key: "Content-Security-Policy", value: csp },
+           { key: "X-Content-Type-Options", value: "nosniff" },
++          { key: "X-Frame-Options", value: "DENY" },
+           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+           { key: "Strict-Transport-Security", value: "max-age=31536000" },
+diff --git a/package.json b/package.json
+index 586dab4..6bb067c 100644
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,5 @@
+ {
+-  "name": "nextjs-postgresql-template",
++  "name": "resane12-festival",
+   "private": true,
+   "scripts": {
+     "dev": "next dev",
+@@ -34,5 +34,6 @@
+     "typescript": "5.9.3",
+     "vitest": "^5.1.2",
+     "yaml": "^2.9.1"
+-  }
++  },
++  "description": "سامانه جشنواره‌های گروه جهادی رسانه تراز انقلاب اسلامی"
+ }
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 46b8422..8e5babf 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -1,13 +1,15 @@
+ @import "tailwindcss";
+ 
+ @theme {
++  /* Shared brand tokens with the main site (Resane123): deep revolutionary green,
++     gold accent, warm paper. Keep both platforms on the same palette. */
+   --font-sans: "Vazirmatn Variable", "Vazirmatn", Tahoma, system-ui, sans-serif;
+-  --color-ink: #17163a;
+-  --color-ink-soft: #2b2a5c;
+-  --color-saffron: #f2a93b;
+-  --color-saffron-dark: #c97f0e;
+-  --color-teal: #0f8b8d;
+-  --color-paper: #f7f5f0;
++  --color-ink: #10241d;
++  --color-ink-soft: #1d3a30;
++  --color-saffron: #c9a227;
++  --color-saffron-dark: #8a6a15;
++  --color-teal: #157458;
++  --color-paper: #fbf9f4;
+ }
+ 
+ @layer base {
+diff --git a/src/components/site-header.tsx b/src/components/site-header.tsx
+index 86b145a..f577e11 100644
+--- a/src/components/site-header.tsx
++++ b/src/components/site-header.tsx
+@@ -4,6 +4,7 @@ import { db } from "@/db";
+ import { sitePages } from "@/db/schema";
+ import { getCurrentUser } from "@/lib/auth";
+ import { getSettings } from "@/lib/settings";
++import { env } from "@/lib/env";
+ import { ActionButton } from "./forms";
+ 
+ export async function SiteHeader() {
+@@ -29,6 +30,7 @@ export async function SiteHeader() {
+   if (user?.permissions.has("evaluation.submit")) panels.push(["/jury", "پنل داوری"]);
+   if (user) panels.push(["/dashboard", "آثار من"]);
+ 
++  const mainSite = env.mainSiteUrl;
+   const account = user ? (
+     <>
+       {panels.map(([href, label]) => (
+@@ -53,7 +55,12 @@ export async function SiteHeader() {
+         <nav className="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="اصلی">
+           {links.map(([href, label]) => <Link key={href} href={href} className="hover:text-teal">{label}</Link>)}
+         </nav>
+-        <div className="hidden items-center gap-2 lg:flex">{account}</div>
++        <div className="hidden items-center gap-2 lg:flex">
++          {mainSite ? (
++            <a href={mainSite} className="btn-ghost" rel="noopener">سایت اصلی</a>
++          ) : null}
++          {account}
++        </div>
+         <details className="lg:hidden">
+           <summary className="btn-ghost list-none" aria-label="منو">☰</summary>
+           <div className="absolute inset-x-0 top-full border-b border-ink/10 bg-white p-4 shadow-lg">
+diff --git a/src/lib/env.ts b/src/lib/env.ts
+index ac201cc..5bc3a1e 100644
+--- a/src/lib/env.ts
++++ b/src/lib/env.ts
+@@ -14,6 +14,11 @@ export const env = {
+   get appUrl() {
+     return process.env.APP_URL || undefined;
+   },
++  /** Public origin of the main website (Resane123), used for the "back to main site" link. */
++  get mainSiteUrl(): string | undefined {
++    const raw = process.env.MAIN_SITE_URL?.trim().replace(/\/+$/, "");
++    return raw && /^https?:\/\/[^\s]+$/.test(raw) ? raw : undefined;
++  },
+   get storageDir() {
+     return path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.STORAGE_DIR || "storage");
+   },

@@ -1,0 +1,14 @@
+{
+  "name": "resane123-demo-preview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone fake-data demo of Resane123. Not connected to production.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs"
+  }
+}

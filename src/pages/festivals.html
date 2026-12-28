@@ -1,0 +1,166 @@
+<!--meta {
+  "path": "festivals.html",
+  "title": "سامانه جشنواره‌ها | گروه جهادی رسانه تراز انقلاب اسلامی",
+  "description": "معرفی سامانه جشنواره‌های رسانه تراز: جشنواره‌های فعال، بخش‌ها، شرایط شرکت، مراحل ثبت‌نام و ارسال اثر و ورود به سامانه داوری.",
+  "nav": "festivals",
+  "script": "festivals.js",
+  "priority": "0.9"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body data-whatsapp="{{site.contact.whatsapp}}">
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="festivals-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumb">
+          <li><a href="index.html">خانه</a></li>
+          <li aria-current="page">سامانه جشنواره‌ها</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">سامانه جشنواره‌ها</span>
+        <h1 id="festivals-title">جشنواره‌های رسانه تراز؛ میدان رقابت روایت‌های درست</h1>
+        <p class="lead">{{data.festivals.intro}}</p>
+        <div class="page-head__actions">
+          <a class="btn btn--primary btn--lg" href="{{festivalUrl:/festivals}}" data-festival-path="/festivals">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trophy"></use></svg>
+            <span>ورود به سامانه جشنواره</span>
+          </a>
+          <a class="btn btn--outline btn--lg" href="{{festivalUrl:/register}}" data-festival-path="/register">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg>
+            <span>ایجاد حساب شرکت‌کننده</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="festival-band" aria-labelledby="active-title">
+    <div class="container">
+      <div class="festival-intro">
+        <span class="eyebrow">جشنواره‌ها</span>
+        <h2 id="active-title">فراخوان‌ها و وضعیت ثبت‌نام</h2>
+        <p class="lead">
+          وضعیت هر جشنواره از سامانه دریافت می‌شود. اگر فراخوانی منتشر نشده باشد، تاریخ‌های ارسال اثر نمایش داده
+          نمی‌شود و ورود به سامانه برای مشاهده آرشیو و اطلاعیه‌ها باز است.
+        </p>
+      </div>
+      <div class="festival-cards">{{render.festivalCards}}</div>
+      <div class="festival-cta-panel">
+        <div>
+          <h3>در سامانه جشنواره چه کارهایی می‌توانم انجام دهم؟</h3>
+          <p>ایجاد حساب با شماره همراه، ارسال اثر، پیگیری وضعیت بررسی، دریافت درخواست اصلاح و مشاهده نتایج داوری.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="{{festivalUrl:/}}" data-festival-path="/">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg>
+            <span>ورود به سامانه جشنواره</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="categories-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">بخش‌های جشنواره</span>
+        <div class="section-head__title">
+          <h2 id="categories-title">چهار مسیر برای روایت</h2>
+          <p class="lead">هر بخش قالب فایل و حجم مجاز مشخصی دارد که هنگام ارسال اثر در سامانه نمایش داده می‌شود.</p>
+        </div>
+      </div>
+      <ul class="grid grid--4">{{render.festivalCategories}}</ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">مراحل مشارکت</span>
+        <div class="section-head__title">
+          <h2 id="steps-title">شش گام از ثبت‌نام تا اعلام نتایج</h2>
+          <p class="lead">همه مراحل در سامانه جشنواره انجام می‌شود و وضعیت اثر در پیشخوان شما قابل پیگیری است.</p>
+        </div>
+      </div>
+      <ol class="steps">{{render.festivalSteps}}</ol>
+    </div>
+  </section>
+
+  <section class="section section--paper" aria-labelledby="rules-title">
+    <div class="container split">
+      <div>
+        <div class="section-head">
+          <span class="eyebrow">شرایط و قواعد</span>
+          <div class="section-head__title">
+            <h2 id="rules-title">پیش از ارسال اثر بخوانید</h2>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details class="accordion" open>
+            <summary class="accordion__summary"><span>شرایط عمومی شرکت</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron"></use></svg>
+            </summary>
+            <div class="accordion__body">
+              <ul>
+                <li>اثر باید تولید خود شرکت‌کننده باشد و حق انتشار آن را داشته باشد.</li>
+                <li>هر شرکت‌کننده می‌تواند در چند بخش شرکت کند؛ سقف تعداد فایل هر بخش در سامانه اعلام می‌شود.</li>
+                <li>اطلاعات هویتی فقط برای دبیرخانه نمایش داده می‌شود و در داوری کور، داوران به آن دسترسی ندارند.</li>
+                <li>ارسال اثر به‌معنای پذیرش مقررات جشنواره و انتشار اثر در رسانه‌های جشنواره با ذکر نام پدیدآورنده است.</li>
+              </ul>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary class="accordion__summary"><span>داوری و اعلام نتایج</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron"></use></svg>
+            </summary>
+            <div class="accordion__body">
+              <ul>
+                <li>داوری بر اساس معیارهای اعلام‌شده هر جشنواره و با وزن مشخص انجام می‌شود.</li>
+                <li>در جشنواره‌های دارای داوری کور، نام و مشخصات شرکت‌کننده برای داور پنهان است.</li>
+                <li>نتیجه داوری پس از تکمیل همه ارزیابی‌ها و تأیید دبیرخانه، در پیشخوان شرکت‌کننده منتشر می‌شود.</li>
+              </ul>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary class="accordion__summary"><span>پشتیبانی و پیگیری</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron"></use></svg>
+            </summary>
+            <div class="accordion__body">
+              <ul>
+                <li>برای مشکلات ورود، فراموشی رمز یا خطای بارگذاری، از همین صفحه با دفتر مرکزی تماس بگیرید.</li>
+                <li>پیامک‌های سامانه فقط از شماره رسمی قرارگاه ارسال می‌شود؛ رمز یک‌بارمصرف را با کسی به اشتراک نگذارید.</li>
+                <li>درخواست اصلاح اثر توسط دبیرخانه در پیشخوان شما نمایش داده می‌شود و مهلت آن محدود است.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+      <aside class="stack">
+        <div class="aside-card">
+          <h3>نیاز به راهنمایی دارید؟</h3>
+          <p class="muted">کارشناسان قرارگاه در ساعات اداری پاسخگوی سؤالات مربوط به ثبت‌نام، ارسال اثر و داوری هستند.</p>
+          <a class="btn btn--outline btn--sm" href="tel:{{site.contact.phoneHref}}">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg>
+            <span dir="ltr">{{site.contact.phone}}</span>
+          </a>
+          <a class="btn btn--ghost btn--sm" href="faq.html">پرسش‌های متداول</a>
+        </div>
+        <div class="aside-card">
+          <h3>میزبانی رویداد میم‌رسانه</h3>
+          <p class="muted">برای برگزاری کارگاه یا رویداد رسانه‌ای در مجموعه خود، فرم درخواست را تکمیل کنید.</p>
+          <a class="btn btn--rose btn--sm" href="mim-request.html">ثبت درخواست رویداد</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

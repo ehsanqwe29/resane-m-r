@@ -1,0 +1,51 @@
+<!--#include partials/icons.html-->
+<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="index.html" aria-label="{{site.name}} — صفحه اصلی">
+      <span class="brand__mark" aria-hidden="true">{{site.monogram}}</span>
+      <span class="brand__text">
+        <span class="brand__name brand__name--short">رسانه تراز انقلاب</span>
+        <span class="brand__name brand__name--full">{{site.name}}</span>
+        <span class="brand__tag">{{site.tagline}}</span>
+      </span>
+    </a>
+    {{page.navDesktop}}
+    <div class="header-actions">
+      <a class="btn btn--festival btn--sm" href="{{festivalUrl:/festivals}}" data-festival-path="/festivals">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trophy"></use></svg>
+        <span>سامانه جشنواره</span>
+      </a>
+      <button class="nav-toggle" type="button" data-drawer-toggle aria-expanded="false" aria-controls="site-drawer" aria-label="باز کردن منوی سایت">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-menu"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="site-drawer" data-drawer data-open="false" aria-hidden="true">
+  <div class="drawer__scrim" data-drawer-close aria-hidden="true"></div>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="منوی سایت">
+    <div class="drawer__head">
+      <span class="drawer__title">منوی سایت</span>
+      <button class="drawer__close" type="button" data-drawer-close aria-label="بستن منو">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <nav class="drawer__nav" aria-label="ناوبری موبایل">
+      {{page.navDrawer}}
+    </nav>
+    <div class="drawer__cta">
+      <a class="btn btn--primary btn--block" href="{{festivalUrl:/login}}" data-festival-path="/login">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg>
+        <span>ورود / ثبت‌نام در سامانه جشنواره</span>
+      </a>
+      <a class="btn btn--outline btn--block" href="mim-request.html">درخواست برگزاری رویداد</a>
+    </div>
+    <div class="drawer__contact">
+      <span>دفتر مرکزی: <a href="tel:{{site.contact.phoneHref}}">{{site.contact.phone}}</a></span>
+      <span>هماهنگی: <a href="tel:{{site.contact.mobileHref}}">{{site.contact.mobile}}</a></span>
+      <span>{{site.contact.hours}}</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,78 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <p class="footer-brand__name">{{site.name}}</p>
+        <p>
+          حرکتی برآمده از مساجد و مجامع انقلابی در راستای تبیین، توانمندسازی و تربیت انسان‌رسانه‌های متعهد و اثرگذار
+          برای تحقق تمدن نوین اسلامی و زمینه‌سازی امر ظهور.
+        </p>
+        <div class="cluster">
+          <a class="btn btn--on-dark btn--sm" href="{{festivalUrl:/festivals}}" data-festival-path="/festivals">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trophy"></use></svg>
+            <span>سامانه جشنواره‌ها</span>
+          </a>
+          <a class="btn btn--on-dark btn--sm" href="admin.html">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-lock"></use></svg>
+            <span>ورود کارکنان</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h2>دسترسی سریع</h2>
+        <nav class="footer-links" aria-label="پیوندهای پانوشت">{{render.footerLinks}}</nav>
+      </div>
+
+      <div class="footer-col">
+        <h2>ارتباط با قرارگاه</h2>
+        <div class="footer-contact">
+          <span class="footer-contact__row">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg>
+            <a href="tel:{{site.contact.phoneHref}}" dir="ltr">{{site.contact.phone}}</a>
+          </span>
+          <span class="footer-contact__row">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-message"></use></svg>
+            <a href="tel:{{site.contact.mobileHref}}" dir="ltr">{{site.contact.mobile}}</a>
+          </span>
+          <span class="footer-contact__row">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pin"></use></svg>
+            <span>{{site.contact.address}}</span>
+          </span>
+          <span class="footer-contact__row">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg>
+            <span>{{site.contact.hours}}</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h2>باشگاه انسان‌رسانه</h2>
+        <form class="footer-cta form" data-api-form data-kind="newsletter" novalidate>
+          <label class="field">
+            <span class="field__label">شماره همراه</span>
+            <input class="field__control" type="tel" name="mobile" inputmode="numeric" autocomplete="tel"
+              placeholder="۰۹۱۲۳۴۵۶۷۸۹" required data-rule="mobile" maxlength="11">
+            <span class="field__error" data-error-for="mobile"></span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" name="consent" required>
+            <span>با دریافت پیامک اطلاع‌رسانی دوره‌ها و رویدادها موافقم.</span>
+          </label>
+          <span class="field__error" data-error-for="consent"></span>
+          <button class="btn btn--gold btn--sm" type="submit" data-submit>عضویت در باشگاه</button>
+          <p class="notice" data-form-notice role="status" aria-live="polite"></p>
+          <p class="form-note">شماره شما فقط برای ارسال اطلاعیه‌های رسمی استفاده می‌شود.</p>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {{page.year}} {{site.name}} — تمامی حقوق محفوظ است.</span>
+      <span>«اهداف ما خلاصه می‌شود در تمدن نوین اسلامی»</span>
+      <button class="btn btn--ghost btn--sm" type="button" data-back-to-top>بازگشت به بالا ↑</button>
+    </div>
+  </div>
+</footer>
+
+<nav class="bottom-nav" aria-label="ناوبری سریع موبایل">{{page.navBottom}}</nav>

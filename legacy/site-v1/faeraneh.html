@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فائرانه | بانوان شهدای رسانه و جهاد تبیین</title>
+    <style>
+        :root {
+            --primary: #1b6b3d;
+            --primary-dark: #114327;
+            --rose-accent: #c25e77;
+            --rose-light: #f7e6ea;
+            --gold: #d4af37;
+            --bg-light: #fcf8f8;
+            --text-dark: #2c2c2c;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+        }
+
+        /* هدر */
+        header {
+            background-color: #ffffff;
+            border-bottom: 2px solid #f0d5db;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(194, 94, 119, 0.06);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo-area {
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-area span::before {
+            content: "✿";
+            color: var(--rose-accent);
+            margin-left: 5px;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--rose-accent);
+            font-weight: bold;
+        }
+        .btn-login {
+            background-color: #fff;
+            border: 1px solid var(--rose-accent);
+            color: var(--rose-accent) !important;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .btn-login:hover {
+            background-color: var(--rose-accent);
+            color: #fff !important;
+        }
+
+        /* هیروی فائرانه (بخش بالایی بسیار شیک) */
+        .faeraneh-hero {
+            background: linear-gradient(135deg, #fcecee 0%, #f4dbe2 50%, #e8d7dc 100%);
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 2px dashed #e2b8c4;
+        }
+        .faeraneh-hero::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 20px;
+            background: radial-gradient(circle, transparent 60%, var(--bg-light) 61%);
+            background-size: 20px 20px;
+        }
+        .faeraneh-hero h1 {
+            font-size: 30px;
+            color: #7a283e;
+            margin-bottom: 12px;
+            font-weight: bold;
+            letter-spacing: -0.5px;
+        }
+        .faeraneh-hero p {
+            font-size: 14.5px;
+            color: #5c4048;
+            max-width: 750px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+        .badge-sub {
+            display: inline-block;
+            background: rgba(194, 94, 119, 0.15);
+            color: var(--rose-accent);
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border: 1px solid rgba(194, 94, 119, 0.3);
+        }
+
+        /* بخش معرفی و کارت‌های بانوان شهدای رسانه */
+        .section-title {
+            text-align: center;
+            margin: 50px 20px 20px;
+        }
+        .section-title h2 {
+            font-size: 22px;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+        .section-title p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .martyrs-grid {
+            max-width: 1200px;
+            margin: 30px auto 50px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        .martyr-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(194, 94, 119, 0.08);
+            border: 1px solid #f2dce1;
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .martyr-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(194, 94, 119, 0.18);
+            border-color: var(--rose-accent);
+        }
+
+        .martyr-img-box {
+            height: 240px;
+            position: relative;
+            background: #e8d7dc;
+            overflow: hidden;
+        }
+
+        .martyr-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .martyr-card:hover .martyr-img-box img {
+            transform: scale(1.06);
+        }
+
+        .martyr-badge-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(122, 40, 62, 0.85);
+            backdrop-filter: blur(5px);
+            color: #fff;
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .martyr-content {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        .martyr-name {
+            font-size: 17px;
+            color: #7a283e;
+            font-weight: bold;
+        }
+
+        .martyr-role {
+            font-size: 12.5px;
+            color: var(--rose-accent);
+            font-weight: bold;
+        }
+
+        .martyr-bio {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.7;
+        }
+
+        /* بخش دل‌نوشته و عهدنامه دخترانه */
+        .manifesto-section {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 40px;
+            background: linear-gradient(135deg, #ffffff 0%, #fcf0f3 100%);
+            border-radius: 24px;
+            border: 1px solid #ebccd4;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            text-align: center;
+        }
+        .manifesto-section h3 {
+            font-size: 20px;
+            color: #7a283e;
+            margin-bottom: 15px;
+        }
+        .manifesto-section p {
+            font-size: 14px;
+            color: #4a4a4a;
+            line-height: 1.9;
+            margin-bottom: 20px;
+        }
+        .manifesto-quote {
+            font-style: italic;
+            color: var(--rose-accent);
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        /* فوتر */
+        footer {
+            background-color: #3b232a;
+            color: #ffffff;
+            padding: 40px 20px 20px 20px;
+            margin-top: 60px;
+            border-top: 4px solid var(--rose-accent);
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+            border-bottom: 1px solid #5a3d45;
+            padding-bottom: 20px;
+        }
+        .footer-section h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #f7d6df;
+        }
+        .footer-section p, .footer-section a {
+            font-size: 13.5px;
+            color: #d1b7be;
+            text-decoration: none;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .footer-section a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+        .footer-bottom {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 20px;
+            color: #bfa5ad;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- هدر سایت -->
+    <header>
+        <div class="logo-area">
+            <span>گروه جهادی رسانه تراز انقلاب اسلامی</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">صفحه اصلی</a></li>
+            <li><a href="multimedia.html">چندرسانه‌ای</a></li>
+            <li><a href="dibacheh.html">دیباچه</a></li>
+            <li><a href="faeraneh.html" class="active">فائرانه</a></li>
+            <li><a href="workshops.html">کارگاه‌ها</a></li>
+            <li><a href="gallery.html">آلبوم عکس</a></li>
+            <li><a href="register.html" class="btn-login">ورود، ثبت نام</a></li>
+        </ul>
+    </header>
+
+    <!-- بخش هیروی فائرانه -->
+    <section class="faeraneh-hero">
+        <span class="badge-sub">ویژه بانوان، دختران و افسران جنگ نرم</span>
+        <h1>«فائرانه»؛ روایتگر خط سرخ مقاومت و قلم‌های زینبی</h1>
+        <p>جایگاهی برای گرامیداشت یاد و نام بانوان مجاهد، خبرنگار و شهدای رسانه که با هنر، قلم و دوربین خود، راویان راستین مظلومیت و اقتدار جبهه حق بودند و مسیر جهاد تبیین را با خون خود معنا بخشیدند.</p>
+    </section>
+
+    <!-- عنوان بخش -->
+    <div class="section-title">
+        <h2>لاله‌های روشن عرصه رسانه و خبر</h2>
+        <p>معرفی الگوهای ماندگار و بانوان شهیدی که روایتگر حقیقت بودند</p>
+    </div>
+
+    <!-- گرید معرفی بانوان شهدای رسانه -->
+    <main class="martyrs-grid">
+
+        <!-- کارت ۱ -->
+        <div class="martyr-card">
+            <div class="martyr-img-box">
+                <span class="martyr-badge-tag">شهید رسانه</span>
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&auto=format&fit=crop&q=80" alt="بانوی مجاهد رسانه">
+            </div>
+            <div class="martyr-content">
+                <h3 class="martyr-name">شهید راه حقیقت، راوی مقاومت</h3>
+                <span class="martyr-role">خبرنگار و مستندساز جبهه مقاومت</span>
+                <p class="martyr-bio">بانویی شجاع که دوربین را به دست گرفت تا صدای مظلومیت کودکان و زنان بی‌گناه را به گوش جهانیان برساند و در این راه جاودانه شد.</p>
+            </div>
+        </div>
+
+        <!-- کارت ۲ -->
+        <div class="martyr-card">
+            <div class="martyr-img-box">
+                <span class="martyr-badge-tag">قلم‌های زینبی</span>
+                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&auto=format&fit=crop&q=80" alt="نویسنده و فعال رسانه">
+            </div>
+            <div class="martyr-content">
+                <h3 class="martyr-name">بانوی قلم، مروج جهاد تبیین</h3>
+                <span class="martyr-role">نویسنده، پژوهشگر و فعال رسانه‌ای</span>
+                <p class="martyr-bio">با نگارش مقالات نافذ و تحلیل‌های عمیق، به مقابله با جنگ روانی دشمن برخاست و اسوه ایستادگی برای دختران جوان امروز شد.</p>
+            </div>
+        </div>
+
+        <!-- کارت ۳ -->
+        <div class="martyr-card">
+            <div class="martyr-img-box">
+                <span class="martyr-badge-tag">هسته رسانه محلات</span>
+                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&auto=format&fit=crop&q=80" alt="فعال رسانه‌ای جوان">
+            </div>
+            <div class="martyr-content">
+                <h3 class="martyr-name">دختران؛ افسران جنگ نرم</h3>
+                <span class="martyr-role">موبایل‌گرافی و تولید محتوای مساجد</span>
+                <p class="martyr-bio">پیروان راه زینب کبری (س) در مساجد و محلات تهران که امروز با انگیزه و مهارت در خط مقدم تبیین دستاوردهای انقلاب اسلامی حضور دارند.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- بیانیه و عهدنامه دخترانه -->
+    <section class="manifesto-section">
+        <h3>عهدنامه دختران فائرانه با شهدای رسانه</h3>
+        <p>ما دختران و بانوان فعال در هسته‌های رسانه‌ای تراز انقلاب اسلامی، پیمان می‌بندیم که با تأسی به رسالت حضرت زینب (س) پس از واقعه کربلا، پیام‌آور حقایق و راوی پیشرفت‌ها باشیم. اجازه نخواهیم داد غبار تحریف بر چهره مجاهدت‌ها بنشیند و با سلاح آگاهی، هنر و تعهد، پرچم جهاد تبیین را برافراشته نگه داریم.</p>
+        <p class="manifesto-quote">«کربلا در کربلا می‌ماند اگر زینب نبود؛ و روایت حق فراموش می‌شد اگر قلم‌های شما نبود.»</p>
+    </section>
+
+    <!-- فوتر سایت -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>درباره فائرانه</h3>
+                <p>پایگاه اختصاصی بانوان، دختران و گرامیداشت مقام شهدای زن در عرصه رسانه و خبر.</p>
+            </div>
+            <div class="footer-section">
+                <h3>ارتباط با ما</h3>
+                <p>تلفن: 02166981733</p>
+                <p>پشتیبانی بانوان رسانه تراز</p>
+            </div>
+            <div class="footer-section">
+                <h3>عضویت در هسته دختران</h3>
+                <form action="register.html" method="GET" style="margin-top: 10px;">
+                    <input type="email" placeholder="نشانی رایانامه" style="padding: 6px; border-radius: 4px; border: none; width: 180px; font-size: 13px;">
+                    <button type="submit" style="padding: 6px 12px; background: var(--rose-accent); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">عضویت</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            طراحی‌شده با افتخار برای بانوان مجاهد و شهدای رسانه - گروه جهادی رسانه تراز انقلاب اسلامی
+        </div>
+    </footer>
+
+</body>
+</html>

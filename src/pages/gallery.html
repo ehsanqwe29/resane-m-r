@@ -1,0 +1,98 @@
+<!--meta {
+  "path": "gallery.html",
+  "title": "گالری و گزارش‌های تصویری | گروه جهادی رسانه تراز",
+  "description": "گزارش تصویری کارگاه‌ها، رویدادها و فعالیت‌های میدانی هسته‌های رسانه‌ای گروه جهادی رسانه تراز انقلاب اسلامی.",
+  "nav": "gallery",
+  "script": "gallery.js"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body data-whatsapp="{{site.contact.whatsapp}}">
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="gallery-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumb">
+          <li><a href="index.html">خانه</a></li>
+          <li aria-current="page">گالری</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">گزارش‌های تصویری</span>
+        <h1 id="gallery-title">رویدادها و فعالیت‌های میدانی</h1>
+        <p class="lead">
+          تصاویری از تلاش‌ها، دوره‌های آموزشی و فعالیت هسته‌های رسانه‌ای محلات. آرشیو تصویری پس از تأیید انتشار،
+          به‌تدریج در همین صفحه بارگذاری می‌شود.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="gallery-list-title">
+    <div class="container stack">
+      <div class="gallery-notice">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-info"></use></svg>
+        <p>{{data.gallery.notice}}</p>
+      </div>
+
+      <div class="section-head">
+        <div class="section-head__top">
+          <div class="section-head__title">
+            <h2 id="gallery-list-title">آلبوم رویدادها</h2>
+            <p class="lead">برای دیدن تصاویر منتشرشده، روی هر کارت کلیک کنید. دسته‌بندی‌ها قابل فیلتر است.</p>
+          </div>
+          <p class="filter-result"><span data-gallery-count>۶</span> گزارش</p>
+        </div>
+        <div class="chip-list" role="group" aria-label="فیلتر دسته‌بندی">{{render.galleryChips}}</div>
+      </div>
+
+      <div class="gallery-grid" data-gallery-grid>{{render.galleryItems}}</div>
+
+      <div class="empty" data-gallery-empty hidden>
+        <p class="empty__title">در این دسته گزارشی ثبت نشده است</p>
+        <p>دسته دیگری را انتخاب کنید یا برای دریافت آرشیو با دفتر مرکزی تماس بگیرید.</p>
+      </div>
+
+      <div class="cta-panel">
+        <div>
+          <h2>پوشش رسانه‌ای رویداد شما</h2>
+          <p>هسته‌های رسانه‌ای قرارگاه آماده پوشش تصویری و خبری رویدادهای مردمی و جهادی هستند.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="mim-request.html">ثبت درخواست پوشش</a>
+          <a class="btn btn--on-dark" href="tel:{{site.contact.phoneHref}}">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg>
+            <span dir="ltr">{{site.contact.phone}}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="dialog" data-lightbox aria-labelledby="lightbox-caption">
+  <div class="dialog__panel">
+    <div class="dialog__head">
+      <h2 id="lightbox-caption" class="visually-hidden">نمایش تصویر</h2>
+      <form method="dialog">
+        <button class="dialog__close" type="submit" data-lightbox-close aria-label="بستن تصویر">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+        </button>
+      </form>
+    </div>
+    <figure class="lightbox__figure">
+      <img class="lightbox__image" data-lightbox-image src="assets/images/hero-media-640.webp" alt="" width="1024" height="1024">
+      <figcaption class="lightbox__caption" data-lightbox-caption></figcaption>
+    </figure>
+    <p class="form-note">برای جابه‌جایی بین تصاویر از کلیدهای جهت‌دار استفاده کنید.</p>
+  </div>
+</dialog>
+
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

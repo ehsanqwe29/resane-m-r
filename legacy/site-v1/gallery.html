@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آلبوم عکس و رویدادها | گروه جهادی رسانه تراز انقلاب اسلامی</title>
+    <style>
+        :root {
+            --primary: #1b6b3d;
+            --primary-dark: #114327;
+            --accent: #d97d95;
+            --bg-light: #f0f4f3;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* هدر */
+        header {
+            background-color: #ffffff;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo-area {
+            font-weight: bold;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #444;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+            font-weight: bold;
+        }
+        .btn-login {
+            background-color: #fff;
+            border: 1px solid var(--primary);
+            color: var(--primary) !important;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .btn-login:hover {
+            background-color: var(--primary);
+            color: #fff !important;
+        }
+
+        /* بخش هیروی آلبوم */
+        .gallery-hero {
+            background: linear-gradient(135deg, #e8f5e9 0%, #d8ebe5 100%);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 1px solid #cce3d9;
+        }
+        .gallery-hero h1 {
+            font-size: 24px;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .gallery-hero p {
+            font-size: 13.5px;
+            color: #555;
+        }
+
+        /* فیلترهای دسته‌بندی */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 20px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: #ffffff;
+            border: 1px solid #c7e0d1;
+            color: var(--primary-dark);
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* گرید آلبوم عکس */
+        .gallery-grid {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .gallery-item {
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(27, 77, 62, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(27, 77, 62, 0.15);
+        }
+
+        .gallery-img-wrapper {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+            background-color: #e2ede6;
+        }
+
+        .gallery-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            display: block;
+        }
+
+        .gallery-item:hover .gallery-img-wrapper img {
+            transform: scale(1.08);
+        }
+
+        .gallery-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(27, 107, 61, 0.9);
+            backdrop-filter: blur(5px);
+            color: #ffffff;
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .gallery-content {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-grow: 1;
+        }
+
+        .gallery-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        .gallery-desc {
+            font-size: 12.5px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* مودال لایت‌باکس (نمایش بزرگ عکس) */
+        .lightbox-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .lightbox-content {
+            background: #ffffff;
+            max-width: 700px;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .lightbox-img-box {
+            width: 100%;
+            max-height: 380px;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .lightbox-img {
+            width: 100%;
+            height: 100%;
+            max-height: 380px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .lightbox-body {
+            padding: 20px;
+        }
+
+        .lightbox-title {
+            font-size: 17px;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .lightbox-desc {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+            z-index: 10;
+        }
+
+        .lightbox-close:hover {
+            background: #e74c3c;
+        }
+
+        /* فوتر */
+        footer {
+            background-color: #4a5568;
+            color: #ffffff;
+            padding: 40px 20px 20px 20px;
+            margin-top: 50px;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+            border-bottom: 1px solid #718096;
+            padding-bottom: 20px;
+        }
+        .footer-section h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .footer-section p, .footer-section a {
+            font-size: 14px;
+            color: #cbd5e0;
+            text-decoration: none;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .footer-section a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+        .footer-bottom {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 20px;
+            color: #cbd5e0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- هدر سایت -->
+    <header>
+        <div class="logo-area">
+            <span>گروه جهادی رسانه تراز انقلاب اسلامی</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">صفحه اصلی</a></li>
+            <li><a href="multimedia.html">چندرسانه‌ای</a></li>
+            <li><a href="dibacheh.html">دیباچه</a></li>
+            <li><a href="faeraneh.html">فائرانه</a></li>
+            <li><a href="workshops.html">کارگاه‌ها</a></li>
+            <li><a href="gallery.html" class="active">آلبوم عکس</a></li>
+            <li><a href="register.html" class="btn-login">ورود، ثبت نام</a></li>
+        </ul>
+    </header>
+
+    <!-- هیروی آلبوم -->
+    <section class="gallery-hero">
+        <h1>گزارش‌های تصویری و رویدادهای میدانی</h1>
+        <p>تصاویری از تلاش‌ها، دوره‌های آموزشی و فعالیت‌های هسته‌های رسانه‌ای محلات</p>
+    </section>
+
+    <!-- دکمه‌های فیلتر دسته‌بندی -->
+    <div class="filter-container">
+        <button class="filter-btn active" onclick="filterGallery('all', this)">همه تصاویر</button>
+        <button class="filter-btn" onclick="filterGallery('workshops', this)">کارگاه‌های آموزشی</button>
+        <button class="filter-btn" onclick="filterGallery('events', this)">رویدادها و نشست‌ها</button>
+        <button class="filter-btn" onclick="filterGallery('jihad', this)">اردوها و فعالیت‌های میدانی</button>
+    </div>
+
+    <!-- گرید تصاویر -->
+    <main class="gallery-grid" id="galleryGrid">
+
+        <!-- کارت ۱ -->
+        <div class="gallery-item" data-category="workshops" onclick="openLightbox(this)">
+            <div class="gallery-img-wrapper">
+                <span class="gallery-badge">کارگاه آموزشی</span>
+                <img src="workshops-bg.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&auto=format&fit=crop&q=60';" alt="کارگاه انسان‌رسانه">
+            </div>
+            <div class="gallery-content">
+                <h3 class="gallery-title">کارگاه تخصصی موبایل‌گرافی و تولید محتوا</h3>
+                <p class="gallery-desc">آموزش تدوین سریع ویدیو با موبایل و تکنیک‌های ثبت مستند در مساجد.</p>
+            </div>
+        </div>
+
+        <!-- کارت ۲ -->
+        <div class="gallery-item" data-category="events" onclick="openLightbox(this)">
+            <div class="gallery-img-wrapper">
+                <span class="gallery-badge">نشست‌ها</span>
+                <img src="image/banner-image.webp.png" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&auto=format&fit=crop&q=60';" alt="نشست فصلی">
+            </div>
+            <div class="gallery-content">
+                <h3 class="gallery-title">همایش سالانه فعالان رسانه تراز انقلاب</h3>
+                <p class="gallery-desc">سخنرانی و تبادل نظر پیرامون جهاد تبیین و راهبردهای نوین رسانه‌ای.</p>
+            </div>
+        </div>
+
+        <!-- کارت ۳ -->
+        <div class="gallery-item" data-category="jihad" onclick="openLightbox(this)">
+            <div class="gallery-img-wrapper">
+                <span class="gallery-badge">میدانی</span>
+                <img src="gallery-bg.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?w=600&auto=format&fit=crop&q=60';" alt="اردوی جهادی">
+            </div>
+            <div class="gallery-content">
+                <h3 class="gallery-title">حضور هسته‌های رسانه‌ای در مناطق محروم</h3>
+                <p class="gallery-desc">روایت مستند از پیشرفت‌های محلی و پوشش رسانه‌ای فعالیت‌های جهادی.</p>
+            </div>
+        </div>
+
+        <!-- کارت ۴ -->
+        <div class="gallery-item" data-category="workshops" onclick="openLightbox(this)">
+            <div class="gallery-img-wrapper">
+                <span class="gallery-badge">کارگاه آموزشی</span>
+                <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&auto=format&fit=crop&q=60" alt="کلاس آموزشی">
+            </div>
+            <div class="gallery-content">
+                <h3 class="gallery-title">دوره جامع خبرنویسی و سوژه‌یابی محله‌محور</h3>
+                <p class="gallery-desc">تمرین عملی مصاحبه و نگارش روایت‌های اثرگذار مردمی.</p>
+            </div>
+        </div>
+
+        <!-- کارت ۵ -->
+        <div class="gallery-item" data-category="events" onclick="openLightbox(this)">
+            <div class="gallery-img-wrapper">
+                <span class="gallery-badge">رویدادها</span>
+                <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600&auto=format&fit=crop&q=60" alt="رویداد میم رسانه">
+            </div>
+            <div class="gallery-content">
+                <h3 class="gallery-title">رونمایی از طرح‌های برتر رسانه‌ای محلات</h3>
+                <p class="gallery-desc">تجلیل از هسته‌های برتر و رسانه‌های موفق مساجد تهران.</p>
+            </div>
+        </div>
+
+        <!-- کارت ۶ -->
+        <div class="gallery-item" data-category="jihad" onclick="openLightbox(this)">
+            <div class="gallery-img-wrapper">
+                <span class="gallery-badge">میدانی</span>
+                <img src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=600&auto=format&fit=crop&q=60" alt="فعالیت میدانی">
+            </div>
+            <div class="gallery-content">
+                <h3 class="gallery-title">گزارش تصویری از پیشرفت پروژه‌های فرهنگی</h3>
+                <p class="gallery-desc">ثبت لحظات به‌یادماندنی خدمت‌رسانی و کار گروهی جوانان جهادگر.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- مودال لایت‌باکس (بزرگنمایی عکس) -->
+    <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox(event)">
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <button class="lightbox-close" onclick="closeLightboxDirect()">&times;</button>
+            <div class="lightbox-img-box">
+                <img src="" id="lightboxImg" class="lightbox-img" alt="تصویر بزرگ">
+            </div>
+            <div class="lightbox-body">
+                <h3 id="lightboxTitle" class="lightbox-title">عنوان تصویر</h3>
+                <p id="lightboxDesc" class="lightbox-desc">توضیحات تکمیلی تصویر در اینجا قرار می‌گیرد.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- فوتر سایت -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>درباره ما</h3>
+                <a href="dibacheh.html">دیباچه</a>
+            </div>
+            <div class="footer-section">
+                <h3>اطلاعات تماس</h3>
+                <p>تلفن: 02166981733</p>
+                <p>همراه: 09106869970</p>
+            </div>
+            <div class="footer-section">
+                <h3>از رویدادهای ما جا نمانید!</h3>
+                <form action="register.html" method="GET" style="margin-top: 10px;">
+                    <input type="email" placeholder="آدرس رایانامه" style="padding: 6px; border-radius: 4px; border: none; width: 180px;">
+                    <button type="submit" style="padding: 6px 12px; background: var(--primary); color: #fff; border: none; border-radius: 4px; cursor: pointer;">تایید</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            طراحی‌شده برای گروه جهادی رسانه تراز انقلاب اسلامی
+        </div>
+    </footer>
+
+    <!-- اسکریپت‌های تعاملی فیلتر و لایت‌باکس -->
+    <script>
+        // فیلتر کردن تصاویر بر اساس دسته‌بندی
+        function filterGallery(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const items = document.querySelectorAll('.gallery-item');
+            items.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // باز کردن لایت‌باکس با اطلاعات کارت کلیک شده
+        function openLightbox(element) {
+            const imgSrc = element.querySelector('img').src;
+            const title = element.querySelector('.gallery-title').innerText;
+            const desc = element.querySelector('.gallery-desc').innerText;
+
+            document.getElementById('lightboxImg').src = imgSrc;
+            document.getElementById('lightboxTitle').innerText = title;
+            document.getElementById('lightboxDesc').innerText = desc;
+
+            document.getElementById('lightboxModal').style.display = 'flex';
+        }
+
+        // بستن لایت‌باکس
+        function closeLightbox(event) {
+            document.getElementById('lightboxModal').style.display = 'none';
+        }
+
+        function closeLightboxDirect() {
+            document.getElementById('lightboxModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!--meta {
+  "path": "404.html",
+  "title": "صفحه یافت نشد | گروه جهادی رسانه تراز انقلاب اسلامی",
+  "description": "صفحه مورد نظر پیدا نشد. از میان‌برهای زیر به بخش‌های اصلی سایت بروید.",
+  "noindex": true
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body data-whatsapp="{{site.contact.whatsapp}}">
+{{#include partials/header.html}}
+<main id="main">
+  <section class="container notfound" aria-labelledby="notfound-title">
+    <p class="notfound__code" aria-hidden="true">۴۰۴</p>
+    <h1 id="notfound-title">این صفحه پیدا نشد</h1>
+    <p class="lead">ممکن است نشانی را اشتباه وارد کرده باشید یا صفحه جابه‌جا شده باشد.</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="index.html">بازگشت به صفحه اصلی</a>
+      <a class="btn btn--outline" href="festivals.html">سامانه جشنواره‌ها</a>
+      <a class="btn btn--ghost" href="workshops.html">کارگاه‌ها</a>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

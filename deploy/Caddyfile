@@ -1,0 +1,33 @@
+# Reverse proxy with automatic HTTPS (Let's Encrypt).
+# Set DOMAIN and ACME_EMAIL in .env. For a staging box without a public DNS name,
+# replace the site address with `:80` and keep the same header/proxy settings.
+{
+	email {$ACME_EMAIL}
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# HSTS is also sent by the app; duplicated identical values are harmless.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# The request API is rate-limited inside the app; nginx/Caddy only forward real client IPs.
+	reverse_proxy app:8080 {
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up Host {host}
+	}
+
+	log {
+		output stdout
+		format console
+		level INFO
+	}
+}

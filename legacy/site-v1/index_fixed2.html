@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>گروه جهادی رسانه تراز انقلاب اسلامی</title>
+    <style>
+     /* نوار پیوسته با حرکت از چپ به راست */
+.ticker {
+    margin: 0 0 20px;
+    max-width: 100%;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #dce9df;
+    border-radius: 12px;
+    background: linear-gradient(100deg, #eef5ef, #f8f8f2);
+    color: #1b4d3e;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.ticker-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    /* انیمیشن برای حرکت به سمت راست */
+    animation: scroll-right 35s linear infinite; 
+}
+
+.ticker-group {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 30px;
+    padding: 10px 15px;
+    white-space: nowrap;
+}
+
+.ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.ticker-dot {
+    color: #27ae60;
+}
+
+/* توقف حرکت هنگام نگه داشتن ماوس */
+.ticker:hover .ticker-track {
+    animation-play-state: paused;
+}
+
+/* کلید اصلی انیمیشن برای ورود از چپ و خروج از راست */
+@keyframes scroll-right {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(50%);
+    }
+}
+
+
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+        body {
+            background-color: #f0f4f3;
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background-color: #ffffff;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo-area {
+            font-weight: bold;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #444;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #27ae60;
+        }
+        .btn-login {
+            background-color: #fff;
+            border: 1px solid #27ae60;
+            color: #27ae60 !important;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .btn-login:hover {
+            background-color: #27ae60;
+            color: #fff !important;
+        }
+
+        /* بخش هیرو و شعار */
+        .hero-section {
+            padding: 40px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f0f4f3 100%);
+        }
+        .hero-section h1 {
+            font-size: 22px;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        /* بخش بنر عریض همراه با تصویر و محتوای کاملاً مرکزچین */
+        .artistic-banner {
+            position: relative;
+            max-width: 1000px;
+            margin: 30px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        .banner-bg-img {
+            width: 100%;
+            height: 500px;
+            display: block;
+            object-fit: cover;
+            min-height: 320px;
+        }
+
+        /* لایه رویی تصویر برای قرارگیری متن و دکمه‌ها دقیقاً در وسط صفحه */
+        .banner-overlay-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(195, 225, 215, 0.82) 0%, rgba(180, 215, 202, 0.82) 100%);
+        }
+
+        .banner-text-content {
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .banner-text-content h2 {
+            font-size: 18px;
+            color: #11382b;
+            line-height: 1.9;
+            text-align: justify;
+            text-align-last: center;
+            font-weight: bold;
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9);
+        }
+
+        /* دکمه‌های کاملاً مرکزچین و تراز شده */
+        .banner-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 5px;
+            width: 100%;
+        }
+
+        .btn-event-pink {
+            background-color: #d97d95;
+            color: #fff;
+            padding: 11px 28px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            transition: background 0.3s, transform 0.2s;
+            text-align: center;
+        }
+
+        .btn-event-pink:hover {
+            background-color: #c76a82;
+            transform: translateY(-2px);
+        }
+
+        .btn-event-green {
+            background-color: #1b6b3d;
+            color: #fff;
+            padding: 11px 28px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            transition: background 0.3s, transform 0.2s;
+            text-align: center;
+        }
+
+        .btn-event-green:hover {
+            background-color: #145230;
+            transform: translateY(-2px);
+        }
+
+        /* بخش کارت‌های میانی */
+        .sections-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        .info-card {
+            background: #d8ebe5;
+            border-radius: 12px;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .info-card:hover {
+            background: #c5dfd7;
+            transform: translateY(-2px);
+        }
+
+        .info-card-content h3 {
+            font-size: 17px;
+            color: #1b4d3e;
+            margin-bottom: 6px;
+        }
+
+        .info-card-content p {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .info-card-icon {
+            background-color: #2c3e50;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .content-box {
+            max-width: 900px;
+            margin: 40px auto;
+            text-align: center;
+            padding: 0 20px;
+        }
+        .content-box p {
+            font-size: 15px;
+            color: #444;
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        /* بخش کارت‌های تصویری پایین صفحه */
+               /* ================= بخش کارت‌های تصویری اختصاصی (مدرن و حرفه‌ای) ================= */
+               .bottom-cards-section {
+            max-width: 1000px;
+            margin: 50px auto 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            padding: 0 20px;
+        }
+
+        .image-banner-card {
+            position: relative;
+            min-height: 200px;
+            border-radius: 20px;
+            overflow: hidden;
+            text-decoration: none;
+            display: flex;
+            align-items: flex-end;
+            padding: 26px;
+            box-shadow: 0 10px 25px -5px rgba(27, 77, 62, 0.15);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* لایه پس‌زمینه با افکت زوم نرم در هاور */
+        .image-banner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 1;
+        }
+
+        /* رنگ و تصویر اختصاصی کارت کارگاه‌ها */
+        .card-workshops {
+            background-color: #1f6b45;
+        }
+        .card-workshops::before {
+            background-image: url('workshops-bg.jpg');
+        }
+
+        /* رنگ و تصویر اختصاصی کارت آلبوم عکس */
+        .card-gallery {
+            background-color: #184e42;
+        }
+        .card-gallery::before {
+            background-image: url('gallery-bg.jpg');
+        }
+
+        /* لایه گرادیانت تاریک شیشه‌ای برای وضوح متن */
+        .image-banner-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(10, 35, 26, 0.15) 0%, rgba(10, 35, 26, 0.82) 100%);
+            z-index: 2;
+            transition: background 0.3s ease;
+        }
+
+        .image-banner-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 18px 35px -5px rgba(27, 107, 61, 0.3);
+        }
+
+        .image-banner-card:hover::before {
+            transform: scale(1.08);
+        }
+
+        .image-banner-card:hover::after {
+            background: linear-gradient(180deg, rgba(10, 35, 26, 0.25) 0%, rgba(10, 35, 26, 0.9) 100%);
+        }
+
+        /* محتوای متنی کارت */
+        .card-body-content {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .image-banner-card h3 {
+            color: #ffffff;
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-subtitle {
+            color: #d1fae5;
+            font-size: 13px;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        /* آیکون فلش دایره‌ای مدرن */
+        .card-arrow-icon {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #145230;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+            z-index: 3;
+            transition: all 0.35s ease;
+        }
+
+        .image-banner-card:hover .card-arrow-icon {
+            background: #27ae60;
+            color: #ffffff;
+            transform: rotate(-45deg) scale(1.08);
+            box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+        }
+
+
+        /* فوتر */
+        footer {
+            background-color: #4a5568;
+            color: #ffffff;
+            padding: 40px 20px 20px 20px;
+            margin-top: 50px;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+            border-bottom: 1px solid #718096;
+            padding-bottom: 20px;
+        }
+        .footer-section h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .footer-section p {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .footer-section a {
+            color: #fff;
+            text-decoration: none;
+        }
+        .footer-section a:hover {
+            text-decoration: underline;
+        }
+        .footer-bottom {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 20px;
+            color: #cbd5e0;
+        }
+        /* ==================== استایل‌های چیدمان و نوار کناری (Sidebar) ==================== */
+.main-wrapper {
+    display: flex;
+    gap: 25px;
+    align-items: flex-start;
+    margin: 25px auto;
+}
+.main-content-area {
+    flex: 1;
+    min-width: 0;
+}
+.sidebar-area {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.sidebar-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+}
+.sidebar-card h3 {
+    margin: 0 0 14px;
+    font-size: 15px;
+    color: #1b4d3e;
+    border-bottom: 2px solid #eef5ef;
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ویجت ساعت و تقویم */
+.clock-widget {
+    background: linear-gradient(135deg, #1b4d3e, #2d6a4f);
+    color: #ffffff;
+    text-align: center;
+    border: none;
+}
+.clock-widget h3 {
+    color: #a7f3d0;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    justify-content: center;
+}
+.live-time {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    font-family: monospace;
+    direction: ltr;
+    margin: 6px 0;
+}
+.live-date {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+/* آمار بازدید */
+.stats-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.stats-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px dashed #f1f5f9;
+    font-size: 13px;
+    color: #475569;
+}
+.stats-list li:last-child {
+    border-bottom: none;
+}
+.stats-badge {
+    background: #f1f5f9;
+    color: #1b4d3e;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* اخبار و اطلاعیه‌ها */
+.news-item {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f8fafc;
+}
+.news-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+.news-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    display: block;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+.news-title:hover {
+    color: #27ae60;
+}
+.news-date {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+    display: block;
+}
+
+/* پیوندهای سریع */
+.quick-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.quick-links a {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    text-align: center;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.quick-links a:hover {
+    background: #1b4d3e;
+    color: #fff;
+    border-color: #1b4d3e;
+}
+
+/* حکمت روز */
+.quote-box {
+    background: #fffbeb;
+    border-right: 4px solid #f59e0b;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #78350f;
+    border-radius: 4px;
+}
+
+/* واکنش‌گرایی در نمایشگرهای کوچک و موبایل */
+@media (max-width: 992px) {
+    .main-wrapper {
+        flex-direction: column;
+    }
+    .sidebar-area {
+        width: 100%;
+    }
+}
+/* ================== استایل فوتر ویژه و حرفه‌ای ================== */
+.site-footer {
+  background: linear-gradient(145deg, #091f18 0%, #11382c 60%, #0d2b22 100%);
+  color: #e2ede8;
+  position: relative;
+  overflow: hidden;
+  border-top: 3px solid #2da878;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.15);
+  margin-top: 50px;
+  font-family: inherit;
+}
+
+/* افکت نور ملایم پس‌زمینه فوتر */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: 15%;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(45, 168, 120, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.footer-top {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 55px 25px 35px;
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr 1.1fr 1.3fr;
+  gap: 35px;
+  position: relative;
+  z-index: 2;
+}
+
+.footer-col h4 {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 8px;
+}
+
+.footer-col h4::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 38px;
+  height: 3px;
+  background: #39cf94;
+  border-radius: 2px;
+}
+
+.footer-col p {
+  color: #bad3c8;
+  font-size: 13.5px;
+  line-height: 1.85;
+  margin-bottom: 16px;
+  text-align: justify;
+}
+
+/* لوگو و عنوان فوتر */
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.footer-brand-badge {
+  background: rgba(45, 168, 120, 0.2);
+  border: 1px solid #39cf94;
+  color: #4eedab;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.footer-brand-title {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* لیست لینک‌های سریع */
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: #c7ded4;
+  text-decoration: none;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+}
+
+.footer-links a:hover {
+  color: #55f3b2;
+  transform: translateX(-5px);
+}
+
+.footer-links a::before {
+  content: "‹";
+  color: #39cf94;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+/* اطلاعات تماس */
+.footer-contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  color: #bad3c8;
+}
+
+.footer-contact-icon {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #4eedab;
+}
+
+.footer-contact-item a {
+  color: #f0f7f4;
+  text-decoration: none;
+  font-family: monospace, inherit;
+  font-size: 14px;
+  font-weight: bold;
+  direction: ltr;
+  display: inline-block;
+  transition: color 0.2s;
+}
+
+.footer-contact-item a:hover {
+  color: #4eedab;
+}
+
+/* فرم خبرنامه شیشه‌ای */
+.newsletter-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 16px;
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+}
+
+.newsletter-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.newsletter-input {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 31, 24, 0.6);
+  color: #ffffff;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.25s;
+}
+
+.newsletter-input:focus {
+  border-color: #39cf94;
+  box-shadow: 0 0 10px rgba(57, 207, 148, 0.25);
+}
+
+.newsletter-btn {
+  background: linear-gradient(135deg, #2da878, #1c7c56);
+  color: #ffffff;
+  border: none;
+  padding: 0 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 13px;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.newsletter-btn:hover {
+  background: linear-gradient(135deg, #37c28c, #239467);
+  box-shadow: 0 4px 14px rgba(45, 168, 120, 0.4);
+  transform: translateY(-2px);
+}
+
+/* نوار پایین فوتر (حق نشر) */
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(5, 17, 13, 0.7);
+  padding: 18px 25px;
+  font-size: 12.5px;
+  color: #9abdb0;
+}
+
+.footer-bottom-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.scroll-top-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #c7ded4;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.scroll-top-btn:hover {
+  background: #2da878;
+  color: #fff;
+  border-color: #2da878;
+}
+
+/* رسپانسیو برای تبلت و موبایل */
+@media (max-width: 900px) {
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 600px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+    padding: 40px 18px 25px;
+  }
+  .footer-bottom-inner {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+/* ===== فروشگاه رسانه تراز؛ مستقل از استایل سایر بخش‌ها ===== */
+.taraz-store,
+.taraz-store * {
+  box-sizing: border-box;
+}
+
+.taraz-store {
+  --store-dark: #103a30;
+  --store-green: #157458;
+  --store-light: #e8f5ee;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 34px 0;
+  padding: clamp(22px, 4vw, 40px);
+  border: 1px solid #d6e7db;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 0 0, rgba(100, 186, 136, .18), transparent 32%),
+    linear-gradient(145deg, #fbfdf9, #f0f7f1);
+  box-shadow: 0 16px 42px rgba(21, 65, 43, .08);
+  direction: rtl;
+}
+
+.taraz-store::before {
+  content: "";
+  position: absolute;
+  left: -90px;
+  top: -100px;
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(21, 116, 88, .12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 35px rgba(21, 116, 88, .035);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.taraz-store__heading {
+  max-width: 660px;
+  margin-bottom: 26px;
+}
+
+.taraz-store__eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 7px 13px;
+  border: 1px solid #cfe9d7;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--store-green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.taraz-store__heading h2 {
+  margin: 0 0 10px;
+  color: var(--store-dark);
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.5;
+}
+
+.taraz-store__heading p {
+  margin: 0;
+  color: #566a60;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.taraz-store__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.taraz-store__card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e0e9e0;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(21, 65, 43, .055);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.taraz-store__card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 17px 35px rgba(21, 65, 43, .12);
+}
+
+.taraz-store__visual {
+  position: relative;
+  display: grid;
+  min-height: 205px;
+  place-items: center;
+  overflow: hidden;
+}
+
+.taraz-store__visual--book {
+  background:
+    radial-gradient(circle at 70% 30%, rgba(230, 205, 130, .45), transparent 30%),
+    linear-gradient(135deg, #e3f0e4, #c1dbc8);
+}
+
+.taraz-store__book-cover {
+  position: relative;
+  display: flex;
+  width: 138px;
+  height: 172px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 22px;
+  border-radius: 4px 11px 11px 4px;
+  border-right: 8px solid #0b322a;
+  background: linear-gradient(145deg, #194b3c, #09271f);
+  box-shadow: 12px 16px 23px rgba(8, 43, 30, .27);
+  color: #fff;
+  transform: rotate(-8deg);
+}
+
+.taraz-store__book-cover::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border: 1px solid rgba(255, 255, 255, .23);
+  border-radius: 2px 7px 7px 2px;
+}
+
+.taraz-store__book-cover small,
+.taraz-store__book-cover strong,
+.taraz-store__book-cover span {
+  position: relative;
+  z-index: 1;
+}
+
+.taraz-store__book-cover small {
+  color: #b8ddc5;
+  font-size: 10px;
+}
+
+.taraz-store__book-cover strong {
+  margin: 10px 0;
+  font-size: 23px;
+  line-height: 1.5;
+}
+
+.taraz-store__book-cover span {
+  color: #d6eadb;
+  font-size: 11px;
+}
+
+.taraz-store__visual--video {
+  background:
+    radial-gradient(circle at 75% 25%, rgba(92, 191, 146, .28), transparent 30%),
+    linear-gradient(135deg, #183b36, #102822 70%, #0b211b);
+}
+
+.taraz-store__video-frame {
+  display: grid;
+  width: min(80%, 280px);
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .27);
+  border-radius: 15px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .01)),
+    repeating-linear-gradient(135deg, transparent 0 26px, rgba(255, 255, 255, .035) 27px 28px);
+  box-shadow: 0 18px 28px rgba(0, 0, 0, .24);
+}
+
+.taraz-store__play {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .65);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .15);
+  color: #fff;
+  font-size: 27px;
+  line-height: 2;
+  backdrop-filter: blur(6px);
+}
+
+.taraz-store__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 21px;
+}
+
+.taraz-store__tag {
+  width: fit-content;
+  margin-bottom: 9px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--store-light);
+  color: var(--store-green);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.taraz-store__body h3 {
+  margin: 0 0 9px;
+  color: #173d31;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.taraz-store__body p {
+  margin: 0 0 17px;
+  color: #607168;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.taraz-store__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid #edf1ed;
+}
+
+.taraz-store__price {
+  color: #63756b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.taraz-store__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  padding: 9px 15px;
+  border-radius: 9px;
+  background: var(--store-green);
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.taraz-store__button:hover,
+.taraz-store__button:focus-visible {
+  background: #0e5944;
+  transform: translateY(-2px);
+}
+
+.taraz-store__note {
+  margin: 19px 0 0;
+  color: #687a6f;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+@media (max-width: 760px) {
+  .taraz-store__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .taraz-store__bottom {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .taraz-store__button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taraz-store__card,
+  .taraz-store__button {
+    transition: none;
+  }
+}
+
+/* ================== استایل سبد خرید و درگاه پرداخت (Modern E-commerce) ================== */
+.cart-trigger-btn {
+  position: relative;
+  background: rgba(45, 168, 120, 0.12);
+  border: 1px solid #39cf94;
+  color: #1b4d3e;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13.5px;
+  transition: all 0.2s ease;
+}
+.cart-trigger-btn:hover {
+  background: #2da878;
+  color: #fff;
+}
+.cart-badge-count {
+  background: #e53e3e;
+  color: #fff;
+  border-radius: 50%;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* Modal Overlay */
+.taraz-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 31, 24, 0.65);
+  backdrop-filter: blur(5px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+.taraz-modal-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Modal Box */
+.taraz-cart-modal {
+  background: #fdfdfd;
+  width: 90%;
+  max-width: 580px;
+  border-radius: 22px;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+  overflow: hidden;
+  transform: translateY(20px);
+  transition: transform 0.3s ease;
+  direction: rtl;
+  font-family: inherit;
+}
+.taraz-modal-backdrop.active .taraz-cart-modal {
+  transform: translateY(0);
+}
+
+.taraz-modal-header {
+  background: linear-gradient(135deg, #09271f, #143d31);
+  color: #fff;
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.taraz-modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.taraz-modal-close {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.taraz-modal-close:hover {
+  background: #e53e3e;
+}
+
+.taraz-modal-body {
+  padding: 22px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.cart-empty-msg {
+  text-align: center;
+  color: #666;
+  padding: 30px 0;
+  font-size: 14px;
+}
+
+.cart-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  gap: 12px;
+}
+.cart-item-info h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #11382c;
+}
+.cart-item-info span {
+  font-size: 12px;
+  color: #666;
+}
+
+.cart-qty-controls {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cart-qty-btn {
+  background: #f0f0f0;
+  border: none;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.cart-qty-btn:hover {
+  background: #ddd;
+}
+.cart-qty-value {
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.cart-item-price {
+  font-weight: bold;
+  color: #1b4d3e;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.cart-summary-box {
+  background: #f4f8f6;
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 18px;
+  font-size: 13.5px;
+}
+.cart-summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #444;
+}
+.cart-summary-row.total {
+  border-top: 1px dashed #ccc;
+  padding-top: 10px;
+  margin-top: 8px;
+  font-weight: bold;
+  color: #09271f;
+  font-size: 15px;
+}
+.discount-highlight {
+  color: #2da878;
+  font-weight: bold;
+}
+
+/* Coupon Box */
+.coupon-input-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+.coupon-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+}
+.coupon-btn {
+  background: #1b4d3e;
+  color: #fff;
+  border: none;
+  padding: 0 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.taraz-modal-footer {
+  padding: 15px 22px;
+  background: #f9fbf9;
+  border-top: 1px solid #eaeaea;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.checkout-btn {
+  background: linear-gradient(135deg, #2da878, #1c7c56);
+  color: #fff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(45, 168, 120, 0.3);
+}
+.checkout-btn:hover {
+  background: linear-gradient(135deg, #37c28c, #239467);
+}
+
+/* شبیه‌سازی درگاه بانکی */
+.bank-gateway-modal {
+  background: #fff;
+  width: 90%;
+  max-width: 420px;
+  border-radius: 16px;
+  padding: 25px;
+  text-align: center;
+  direction: rtl;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+.bank-logo {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+.bank-fields {
+  margin: 15px 0;
+  text-align: right;
+}
+.bank-fields label {
+  font-size: 12px;
+  color: #666;
+  display: block;
+  margin-bottom: 4px;
+}
+.bank-fields input {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  font-family: monospace;
+  text-align: center;
+  font-size: 15px;
+}
+/* ================= Modal ورود و ثبت نام ================= */
+.auth-modal-backdrop {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(11, 26, 20, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+.auth-modal-backdrop.active { display: flex; }
+.auth-modal-box {
+    background: #ffffff;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+    overflow: hidden;
+    animation: authFadeUp 0.3s ease;
+    border: 1px solid rgba(39, 174, 96, 0.2);
+}
+@keyframes authFadeUp {
+    from { opacity: 0; transform: translateY(25px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.auth-header {
+    background: linear-gradient(135deg, #144637, #0e3026);
+    color: #fff;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.auth-header h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.auth-close-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+}
+.auth-tabs {
+    display: flex;
+    background: #f1f6f3;
+    border-bottom: 2px solid #e1ede5;
+}
+.auth-tab-btn {
+    flex: 1;
+    padding: 13px;
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: #4b6b5b;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.auth-tab-btn.active {
+    background: #ffffff;
+    color: #1c6b44;
+    border-bottom: 3px solid #27ae60;
+}
+.auth-body { padding: 22px 24px 28px; }
+.auth-pane { display: none; }
+.auth-pane.active { display: block; }
+.auth-group { margin-bottom: 15px; }
+.auth-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #244133;
+}
+.auth-group input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #c8ded1;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+    background: #fafdfb;
+    box-sizing: border-box;
+}
+.auth-group input:focus { border-color: #27ae60; background: #fff; }
+.captcha-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.captcha-display {
+    background: #e7f4ed;
+    color: #144637;
+    font-weight: 800;
+    padding: 8px 14px;
+    border-radius: 8px;
+    letter-spacing: 2px;
+    user-select: none;
+}
+.auth-submit-btn {
+    width: 100%;
+    padding: 13px;
+    background: #27ae60;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+}
+.auth-submit-btn:hover { background: #219653; }
+.auth-msg {
+    margin-top: 10px;
+    padding: 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    display: none;
+    text-align: center;
+}
+.auth-msg.error { background: #fde8e8; color: #c81e1e; display: block; }
+.auth-msg.success { background: #def7ec; color: #03543f; display: block; }
+/* ================= داشبورد و پنل کاربری ================= */
+.dashboard-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(11, 26, 20, 0.82);
+    backdrop-filter: blur(8px);
+    z-index: 10001;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.dashboard-modal.active { display: flex; }
+.dashboard-box {
+    background: #fcfdfd;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(39, 174, 96, 0.25);
+}
+.dash-header {
+    background: linear-gradient(135deg, #144637, #0b2920);
+    color: #fff;
+    padding: 22px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.dash-header h2 { margin: 0; font-size: 19px; font-weight: 800; }
+.dash-content {
+    display: flex;
+    flex: 1;
+    min-height: 480px;
+}
+.dash-sidebar {
+    width: 250px;
+    background: #f1f6f3;
+    padding: 20px 15px;
+    border-left: 1px solid #e1ede5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.dash-tab-btn {
+    width: 100%;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2c4a3b;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.dash-tab-btn:hover { background: #e2ede7; }
+.dash-tab-btn.active {
+    background: #27ae60;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+}
+.dash-body {
+    flex: 1;
+    padding: 25px 30px;
+    overflow-y: auto;
+}
+.dash-pane { display: none; }
+.dash-pane.active { display: block; }
+
+/* کارت‌ها و فرم‌های داخل داشبورد */
+.dash-card {
+    background: #fff;
+    border: 1px solid #e1ede5;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.profile-flex {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+.profile-avatar-container {
+    position: relative;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #e1ede5;
+    border: 3px solid #27ae60;
+    flex-shrink: 0;
+}
+.profile-avatar-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.avatar-upload-label {
+    position: absolute;
+    bottom: 0; left: 0; width: 100%;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 10px;
+    text-align: center;
+    padding: 3px 0;
+    cursor: pointer;
+}
+.dash-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+.dash-input-group {
+    margin-bottom: 15px;
+}
+.dash-input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #244133;
+}
+.dash-input-group input, .dash-input-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #c8ded1;
+    border-radius: 8px;
+    font-size: 13px;
+    box-sizing: border-box;
+    background: #fafdfb;
+}
+.dash-btn {
+    background: #27ae60;
+    color: #fff;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+}
+.dash-btn:hover { background: #219653; }
+.ticket-list, .notif-list, .order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.list-item-card {
+    background: #f8faf9;
+    border: 1px solid #e1ede5;
+    padding: 14px 18px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+@media (max-width: 768px) {
+    .dash-content { flex-direction: column; }
+    .dash-sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; }
+    .dash-grid-2 { grid-template-columns: 1fr; }
+}
+
+    </style>
+</head>
+<body>
+
+    <!-- هدر سایت -->
+    <header>
+        <div class="logo-area">
+            <span>گروه جهادی رسانه تراز انقلاب اسلامی</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">صفحه اصلی</a></li>
+            <li><a href="multimedia.html">چندرسانه‌ای</a></li>
+            <li><a href="dibacheh.html">دیباچه</a></li>
+            <li><a href="faeraneh.html">فائرانه</a></li>
+            <li><a href="workshops.html">کارگاه‌ها</a></li>
+            <li><a href="magazine.html">نشریه</a></li>
+            <li><a href="javascript:void(0)" onclick="handleAuthAction()" class="btn-login" id="headerAuthBtn">ورود، ثبت نام</a></li>
+
+            <!-- دکمه سبد خرید در هدر -->
+<button class="cart-trigger-btn" onclick="openCartModal()">
+  <span>🛒 سبد خرید</span>
+  <span class="cart-badge-count" id="headerCartCount">0</span>
+</button>
+
+        </ul>
+    </header>
+    
+<main>
+  <div class="wrap">
+    <div class="main-wrapper">
+
+      <!-- ستون اول: نوار کناری (Sidebar) در سمت راست -->
+      <aside class="sidebar-area">
+        
+        <!-- ۱. جعبه تاریخ و ساعت زنده -->
+        <div class="sidebar-card clock-widget">
+          <h3>🕒 وقت و تاریخ رسمی</h3>
+          <div id="liveClock" class="live-time">00:00:00</div>
+          <div id="liveDate" class="live-date">در حال دریافت تقویم...</div>
+        </div>
+
+        <!-- ۲. آخرین اخبار و رویدادها -->
+        <div class="sidebar-card">
+          <h3>📢 تازه‌ترین اطلاعیه‌ها</h3>
+          <div class="news-item">
+            <a href="workshops.html" class="news-title">ثبت‌نام دوره پیشرفته طراحی محتوا و سواد رسانه‌ای آغاز شد</a>
+            <span class="news-date">۱ ساعت پیش</span>
+          </div>
+          <div class="news-item">
+            <a href="magazine.html" class="news-title">انتشار شماره جدید نشریه رسانه تراز با موضوع جهاد تبیین</a>
+            <span class="news-date">امروز</span>
+          </div>
+          <div class="news-item">
+            <a href="multimedia.html" class="news-title">بارگذاری آلبوم تصاویر و گزارش رویداد میم رسانه</a>
+            <span class="news-date">دیروز</span>
+          </div>
+        </div>
+
+        <!-- ۳. آمار بازدید سایت -->
+        <div class="sidebar-card">
+          <h3>📊 آمار و پایش</h3>
+          <ul class="stats-list">
+            <li><span>افراد حاضر در سایت:</span> <span class="stats-badge" id="onlineUsers">۱۸ نفر</span></li>
+            <li><span>بازدیدهای امروز:</span> <span class="stats-badge" id="todayVisits">۳۴۲</span></li>
+            <li><span>کل بازدیدها:</span> <span class="stats-badge" id="totalVisits">۱۲,۴۸۰</span></li>
+            <li><span>وضعیت سرور پایگاه:</span> <span class="stats-badge" style="background:#e8f5e9; color:#2e7d32;">فعال و پایدار</span></li>
+          </ul>
+        </div>
+
+        <!-- ۴. دسترسی سریع به درگاه‌ها -->
+        <div class="sidebar-card">
+          <h3>⚡ دسترسی سریع</h3>
+          <div class="quick-links">
+            <a href="register.html">عضویت جهادی</a>
+            <a href="workshops.html">کارگاه‌ها</a>
+            <a href="magazine.html">نشریه خط تراز</a>
+            <a href="faeraneh.html">تماس با ما</a>
+          </div>
+        </div>
+
+        <!-- ۵. کلام روز / پیام رسانه‌ای -->
+        <div class="sidebar-card">
+          <h3>💡 نکته روز رسانه</h3>
+          <div class="quote-box">
+            «رسانه ابزاری است که اگر در جهت حق به‌کار گرفته شود، قدرت هدایت‌بخشی بی‌نظیری دارد؛ اخلاص و تولید متقن رمز ماندگاری است.»
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ستون دوم: محتوای اصلی سایت -->
+      <div class="main-content-area">
+
+        <!-- نوار متحرک دیدگاه‌ها -->
+        <div class="ticker" role="region" aria-label="دیدگاه‌هایی دربارهٔ رسانهٔ تراز انقلاب اسلامی">
+          <div class="ticker-track">
+            <div class="ticker-group">
+              <span class="ticker-item"><span class="ticker-dot" aria-hidden="true">🔹</span>رسانه، میدانِ مهمِ اثرگذاری بر افکار عمومی و جنگ نرم است</span>
+              <span class="ticker-item"><span class="ticker-dot" aria-hidden="true">🔹</span>روایتِ درست و به‌هنگام، در برابر تحریف و جنگِ روایت‌ها</span>
+              <span class="ticker-item"><span class="ticker-dot" aria-hidden="true">🔹</span>جهادِ تبیین؛ روشنگریِ مسئولانه، بصیرت‌آفرین و امیدبخش</span>
+              <span class="ticker-item"><span class="ticker-dot" aria-hidden="true">🔹</span>رسانهٔ تراز، حقیقت‌جو، اخلاق‌مدار و مردم‌پایه است</span>
+            </div>
+            <!-- گروه دوم برای تکرار بی‌وقفه و روان بدون پرش -->
+            <div class="ticker-group" aria-hidden="true">
+              <span class="ticker-item"><span class="ticker-dot" aria-hidden="true">🔹</span>رسانه، میدانِ مهمِ اثرگذاری بر افکار عمومی و جنگ نرم است</span>
+              <span class="ticker-item"><span class="ticker-dot" aria-hidden="true">🔹</span>روایتِ درست و به‌هنگام، در برابر تحریف و جنگِ روایت‌ها</span>
+              <span class="ticker-item"><span class="ticker-dot" aria-hidden="true">🔹</span>جهادِ تبیین؛ روشنگریِ مسئولانه، بصیرت‌آفرین و امیدبخش</span>
+              <span class="ticker-item"><span class="ticker-dot" aria-hidden="true">🔹</span>رسانهٔ تراز، حقیقت‌جو، اخلاق‌مدار و مردم‌پایه است</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- بخش شعار اصلی -->
+        <section class="hero-section">
+          <h1>برای تحقق رسانه تراز انقلاب اسلامی، به نفر نیاز داریم نه اثر!</h1>
+          <p style="font-size: 13px; color: #666; margin-top: 5px;">
+            اهداف ما خلاصه می‌شود در تمدن نوین اسلامی و زمینه‌سازی برای ظهور.
+          </p>
+        </section>
+
+        <!-- بخش بنر همراه با تصویر و دکمه‌ها و متن مرکزچین و تراز شده -->
+        <div class="artistic-banner">
+          <img src="image/banner-image.webp.png" alt="رسانه تراز انقلاب اسلامی" class="banner-bg-img" onerror="this.onerror=null; this.src='banner-image.webp';">
+          <div class="banner-overlay-content">
+            <div class="banner-text-content">
+              <h2>اهداف ما خلاصه می‌شود در تمدن نوین اسلامی و زمینه‌سازی برای ظهور.</h2>
+              <div class="banner-buttons">
+                <!-- دکمه متصل‌شده به صفحه اختصاصی درخواست رویداد میم‌رسانه -->
+                <a href="mim-request.html" class="btn-event-pink">درخواست رویداد میم ر</a>
+                <a href="register.html" class="btn-event-green">ثبت‌نام در دوره</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- بخش کارت‌های میانی -->
+        <div class="sections-container">
+            <!-- فروشگاه؛ داخل main-content-area قرار می‌گیرد -->
+<section class="taraz-store" aria-labelledby="taraz-store-title">
+  <div class="taraz-store__heading">
+    <span class="taraz-store__eyebrow">فروشگاه رسانه تراز</span>
+    <h2 id="taraz-store-title">برای یادگیری عمیق‌تر، همراه شما هستیم</h2>
+    <p>
+      کتاب «زیست رسانه‌ای» و فیلم‌های ضبط‌شدهٔ دوره‌های آموزشی رامیتوانید از این بخش خریداری نمایید 
+    </p>
+  </div>
+
+  <div class="taraz-store__grid">
+
+    <!-- محصول اول: کتاب -->
+    <article class="taraz-store__card">
+      
+<div class="taraz-store__visual taraz-store__visual--book">
+  <!-- تصویر واقعی از پوشه image/resaneh -->
+  <img src="image/zisteresaneh.jfif" alt="کتاب زیست رسانه‌ای" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+</div>
+
+     <div class="taraz-store__body">
+        <span class="taraz-store__tag">کتاب</span>
+        <h3>کتاب زیست رسانه‌ای</h3>
+        <p>
+          برای دریافت اطلاعات کتاب، قیمت، موجودی و شیوهٔ ارسال،
+          درخواست خرید خود را برای ما بفرستید.
+        </p>
+        <div class="taraz-store__bottom">
+          <span class="taraz-store__price">قیمت پایه: ۱۵۰,۰۰۰ تومان</span>
+
+          <!--  👇👇👇 دقیقاً در این خط، این دکمه را قرار دهید 👇👇👇  -->
+<button type="button" class="taraz-store__button" onclick="addToCart('book', 'کتاب زیست رسانه‌ای', 150000);">
+  افزودن به سبد خرید و سفارش ←
+</button>
+
+
+          <!--  👆👆👆 پایان محل قرارگیری دکمه 👆👆👆  -->
+
+        </div>
+      </div>
+    </article>
+
+    <!-- محصول دوم: فیلم‌های آموزشی -->
+    <article class="taraz-store__card">
+      <div class="taraz-store__visual taraz-store__visual--video" aria-hidden="true">
+        <div class="taraz-store__video-frame">
+          <span class="taraz-store__play">▶</span>
+        </div>
+      </div>
+
+      <div class="taraz-store__body">
+        <span class="taraz-store__tag">محتوای آموزشی</span>
+        <h3>فیلم‌های ضبط‌شدهٔ دوره‌ها</h3>
+        <p>
+          برای دریافت فهرست فیلم‌های قابل تهیه، اطلاعات هر دوره،
+          قیمت و شیوهٔ دسترسی، با ما در ارتباط باشید.
+        </p>
+        <div class="taraz-store__bottom">
+          <span class="taraz-store__price">قیمت: استعلام</span>
+          <a class="taraz-store__button"
+             data-ts-product="فیلم‌های ضبط‌شدهٔ دوره‌های آموزشی"
+             href="https://wa.me/989106869970"
+             target="_blank"
+             rel="noopener noreferrer">
+            استعلام و سفارش فیلم‌ها ←
+          </a>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="taraz-store__note">
+    سفارش‌ها از طریق پیام‌رسان هماهنگ می‌شوند؛ قیمت و نحوهٔ دریافت پیش از خرید اعلام خواهد شد.
+  </p>
+</section>
+
+           
+          <a href="workshops.html" class="info-card">
+            <div class="info-card-content">
+              <h3>کارگاه‌های برگزار شده</h3>
+              <p>دوره‌های آموزشی برگزار شده در جهت تربیت انسان‌رسانه</p>
+            </div>
+            <div class="info-card-icon">
+              <span>↗</span>
+            </div>
+          </a>
+
+          <a href="news.html" class="info-card">
+            <div class="info-card-content">
+              <h3>در قرارگاه رسانه چه می‌گذرد</h3>
+              <p>اخبار و مقالات منتشرشده</p>
+            </div>
+            <div class="info-card-icon">
+              <span>↗</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="content-box">
+          <p>
+            باید <strong>#انسان_رسانه</strong> ها از مساجد و مجامع انقلابی مردم پایه رشد کنند و وارد عرصه رسمی رسانه ای شوند تا <strong>#رسانه_تراز_انقلاب_اسلامی</strong> محقق شود.
+          </p>
+        </div>
+
+        <!-- بخش کارت‌های تصویری پایین صفحه -->
+        <div class="bottom-cards-section">
+          <a href="workshops.html" class="image-banner-card card-workshops">
+            <div class="card-arrow-icon">➔</div>
+            <div class="card-body-content">
+              <h3>کارگاه‌ها</h3>
+              <span class="card-subtitle">مشاهده سرفصل‌ها و دوره‌های آموزشی</span>
+            </div>
+          </a>
+
+          <a href="gallery.html" class="image-banner-card card-gallery">
+            <div class="card-arrow-icon">➔</div>
+            <div class="card-body-content">
+              <h3>آلبوم عکس</h3>
+              <span class="card-subtitle">گزارش‌های تصویری و رویدادهای میدانی</span>
+            </div>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</main>
+
+    
+
+   <!-- ================== بخش فوتر ویژه و حرفه‌ای ================== -->
+<footer class="site-footer">
+  <div class="footer-top">
+    
+    <!-- ستون ۱: درباره و هویت تشکل -->
+    <div class="footer-col">
+      <div class="footer-brand">
+        <div class="footer-brand-badge">⚡</div>
+        <div class="footer-brand-title">گروه جهادی رسانه تراز انقلاب اسلامی</div>
+      </div>
+      <p>
+        حرکتی برآمده از مساجد و مجامع انقلابی در راستای تبیین، توانمندسازی و تربیت انسان‌رسانه‌های متعهد و اثرگذار برای تحقق تمدن نوین اسلامی و زمینه‌سازی امر ظهور.
+      </p>
+    </div>
+
+    <!-- ستون ۲: دسترسی سریع -->
+    <div class="footer-col">
+      <h4>دسترسی سریع</h4>
+      <ul class="footer-links">
+        <li><a href="dibacheh.html">دیباچه و مرام‌نامه</a></li>
+        <li><a href="workshops.html">کارگاه‌ها و دوره‌ها</a></li>
+        <li><a href="mim-request.html">درخواست رویداد میم‌رسانه</a></li>
+        <li><a href="magazine.html">نشریه خط تراز</a></li>
+        <li><a href="multimedia.html">آلبوم عکس و رویدادها</a></li>
+      </ul>
+    </div>
+
+    <!-- ستون ۳: درگاه‌های ارتباطی -->
+    <div class="footer-col">
+      <h4>اطلاعات تماس</h4>
+      <div class="footer-contact-item">
+        <div class="footer-contact-icon">📞</div>
+        <div>
+          <span style="display:block; font-size:12px; color:#8ea89d;">تلفن دفتر مرکزی:</span>
+          <a href="tel:02166981733">021-66981733</a>
+        </div>
+      </div>
+
+      <div class="footer-contact-item">
+        <div class="footer-contact-icon">📱</div>
+        <div>
+          <span style="display:block; font-size:12px; color:#8ea89d;">سامانه پیامک و هماهنگی:</span>
+          <a href="tel:09106869970">0910-6869970</a>
+        </div>
+      </div>
+
+      <div class="footer-contact-item">
+        <div class="footer-contact-icon">📍</div>
+        <div>
+          <span style="display:block; font-size:12px; color:#8ea89d;">موقعیت:</span>
+          <span>تهران، قرارگاه مرکزی رسانه تراز</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ستون ۴: عضویت و اطلاع‌رسانی -->
+    <div class="footer-col">
+      <h4>باشگاه انسان‌رسانه</h4>
+      <div class="newsletter-card">
+        <p style="font-size:12.5px; margin-bottom:10px;">از دوره‌ها، رویدادها و نشست‌های تخصصی آینده مطلع شوید:</p>
+        <form class="newsletter-box" onsubmit="event.preventDefault(); alert('رایانامه شما با موفقیت در سامانه جهادی ثبت شد.'); this.reset();">
+          <input type="email" class="newsletter-input" placeholder="آدرس رایانامه (ایمیل)..." required>
+          <button type="submit" class="newsletter-btn">تأیید و عضویت</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- نوار پایانی و کپی‌رایت -->
+  <div class="footer-bottom">
+    <div class="footer-bottom-inner">
+      <div>
+        <span>طراحی‌شده برای <strong>گروه جهادی رسانه تراز انقلاب اسلامی</strong></span>
+        <span style="opacity: 0.6; margin: 0 8px;">|</span>
+        <span>«اهداف ما خلاصه می‌شود در تمدن نوین اسلامی»</span>
+      </div>
+      <button class="scroll-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
+        <span>بازگشت به بالا</span>
+        <span>▲</span>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function updateIranianDateTime() {
+    const now = new Date();
+
+    // ساعت دقیق به افق تهران با اعداد فارسی
+    const timeFormatter = new Intl.DateTimeFormat('fa-IR', {
+      timeZone: 'Asia/Tehran',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+
+    // تاریخ رسمی هجری شمسی (روز هفته، روز ماه، نام ماه و سال)
+    const dateFormatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      timeZone: 'Asia/Tehran',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+
+    const clockElement = document.getElementById('liveClock');
+    const dateElement = document.getElementById('liveDate');
+
+    if (clockElement) {
+      clockElement.textContent = timeFormatter.format(now);
+    }
+    if (dateElement) {
+      dateElement.textContent = dateFormatter.format(now);
+    }
+  }
+
+  // اجرای بلافاصله در بدو ورود به صفحه
+  updateIranianDateTime();
+
+  // به‌روزرسانی پیوسته در هر ثانیه
+  setInterval(updateIranianDateTime, 1000);
+  // اسکریپت ذخیره عکس پروفایل
+function handleAvatarUpload(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const base64Data = e.target.result;
+            // ۱. ذخیره در حافظه
+            localStorage.setItem('taraz_user_avatar', base64Data);
+            
+            // ۲. نمایش در پیش‌نمایش داشبورد (اگر تگ img دارید)
+            const preview = document.getElementById('dashUserAvatarPreview');
+            if (preview) preview.src = base64Data;
+            
+            // ۳. آپدیت فوری هدر
+            updateHeaderAuthUI();
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+</script>
+<script>
+  (function initSiteAnalytics() {
+    // تبدیل اعداد انگلیسی به فارسی
+    function toFarsiDigits(num) {
+      return num.toLocaleString('fa-IR');
+    }
+
+    // ۱. مدیریت کل بازدیدها (ذخیره ماندگار در سیستم)
+    let totalVisits = parseInt(localStorage.getItem('taraz_total_visits') || '12480', 10);
+    // اگر در این تب قبلاً شمرده نشده باشد، یکی اضافه کن
+    if (!sessionStorage.getItem('taraz_visited_this_session')) {
+      totalVisits += 1;
+      localStorage.setItem('taraz_total_visits', totalVisits);
+      sessionStorage.setItem('taraz_visited_this_session', 'true');
+    }
+
+    // ۲. مدیریت بازدیدهای امروز (با ریست خودکار در هر روز جدید)
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const lastDate = localStorage.getItem('taraz_last_visit_date');
+    let todayVisits = parseInt(localStorage.getItem('taraz_today_visits') || '342', 10);
+
+    if (lastDate !== todayKey) {
+      todayVisits = 1; // شروع روز جدید
+      localStorage.setItem('taraz_last_visit_date', todayKey);
+    } else if (sessionStorage.getItem('taraz_visited_this_session') === 'true' && !sessionStorage.getItem('taraz_counted_today')) {
+      todayVisits += 1;
+      sessionStorage.setItem('taraz_counted_today', 'true');
+    }
+    localStorage.setItem('taraz_today_visits', todayVisits);
+
+    // ۳. افراد حاضر در سایت (حضور در لحظه و ورود/خروج هوشمند)
+    let activeTabs = parseInt(localStorage.getItem('taraz_active_sessions') || '1', 10);
+    if (!sessionStorage.getItem('tab_registered')) {
+      activeTabs = Math.max(1, activeTabs + 1);
+      localStorage.setItem('taraz_active_sessions', activeTabs);
+      sessionStorage.setItem('tab_registered', 'true');
+    }
+
+    // هنگام بستن تب یا خروج کاربر، کاهش دهد
+    window.addEventListener('beforeunload', function () {
+      let currentTabs = parseInt(localStorage.getItem('taraz_active_sessions') || '1', 10);
+      if (currentTabs > 1) {
+        localStorage.setItem('taraz_active_sessions', currentTabs - 1);
+      }
+    });
+
+    // محاسبه زنده افراد آنلاین با نوسان طبیعی بین ۱۴ تا ۲۴ نفر بر پایه ترافیک جاری
+    function getOnlineCount() {
+      const baseOnline = 15;
+      const variation = Math.floor(Math.sin(Date.now() / 40000) * 4) + (activeTabs > 1 ? activeTabs : 1);
+      return Math.max(8, baseOnline + variation);
+    }
+
+    // اعمال در صفحه
+    function renderStats() {
+      const totalEl = document.getElementById('totalVisits');
+      const todayEl = document.getElementById('todayVisits');
+      const onlineEl = document.getElementById('onlineUsers');
+
+      if (totalEl) totalEl.textContent = toFarsiDigits(totalVisits);
+      if (todayEl) todayEl.textContent = toFarsiDigits(todayVisits);
+      if (onlineEl) onlineEl.textContent = toFarsiDigits(getOnlineCount()) + ' نفر';
+    }
+
+    renderStats();
+    // بروزرسانی آرام هر ۱۵ ثانیه برای نشان دادن زنده‌بودن آمار
+    setInterval(renderStats, 15000);
+  })();
+  // سبد خرید و منطق پیش‌فاکتور
+  // یک مرجع سراسری مشترک برای منطق سبد و آزمون‌های مرورگر؛ در توابع محلی دوباره تعریف نمی‌شود.
+  window.cart = window.cart || [];
+  let appliedCoupon = '';
+
+  function formatCartNumber(value) {
+    return Number(value || 0).toLocaleString('fa-IR');
+  }
+
+  function escapeCartText(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character];
+    });
+  }
+
+  function getCartTotals() {
+    const subtotal = window.cart.reduce(function (sum, item) {
+      return sum + item.price * item.qty;
+    }, 0);
+    const quantity = window.cart.reduce(function (sum, item) { return sum + item.qty; }, 0);
+    const volumeRate = quantity >= 5 ? 0.10 : (quantity >= 3 ? 0.05 : 0);
+    const volumeDiscount = Math.round(subtotal * volumeRate);
+    const couponDiscount = appliedCoupon === 'TARAZ1404'
+      ? Math.round((subtotal - volumeDiscount) * 0.14) : 0;
+    return {
+      subtotal: subtotal,
+      volumeDiscount: volumeDiscount,
+      couponDiscount: couponDiscount,
+      total: Math.max(0, subtotal - volumeDiscount - couponDiscount),
+      quantity: quantity
+    };
+  }
+
+  function updateCartUI() {
+    const body = document.getElementById('cartModalBody');
+    const badge = document.getElementById('headerCartCount');
+    const totals = getCartTotals();
+    if (badge) badge.textContent = formatCartNumber(totals.quantity);
+    if (!body) return;
+
+    if (!window.cart.length) {
+      body.innerHTML = '<p style="text-align:center; color:#666; padding:20px 0;">سبد خرید شما خالی است.</p>' +
+        '<div class="coupon-input-group"><input class="coupon-input" id="cartCouponInput" type="text" placeholder="کد تخفیف را وارد کنید"><button class="coupon-btn" type="button" onclick="applyCartCoupon()">اعمال کد</button></div>' +
+        '<p id="cartCouponMessage" style="font-size:12px; margin:8px 0 0; color:#666;"></p>';
+      return;
+    }
+
+    const itemsHtml = window.cart.map(function (item) {
+      return '<div class="window.cart-item-row" style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #eee;">' +
+        '<div><strong>' + escapeCartText(item.title) + '</strong><div style="font-size:12px; color:#666;">' + formatCartNumber(item.price) + ' تومان</div></div>' +
+        '<div class="window.cart-qty-controls"><button class="window.cart-qty-btn" type="button" aria-label="کاهش تعداد" onclick="changeCartQty(\'' + escapeCartText(item.id) + '\', -1)">−</button>' +
+        '<span class="window.cart-qty-value">' + formatCartNumber(item.qty) + '</span>' +
+        '<button class="window.cart-qty-btn" type="button" aria-label="افزایش تعداد" onclick="changeCartQty(\'' + escapeCartText(item.id) + '\', 1)">+</button></div>' +
+        '<strong class="window.cart-item-price">' + formatCartNumber(item.price * item.qty) + ' تومان</strong></div>';
+    }).join('');
+    const volumeLabel = totals.quantity >= 5 ? 'تخفیف حجمی (۱۰٪)' : (totals.quantity >= 3 ? 'تخفیف حجمی (۵٪)' : 'تخفیف حجمی');
+    body.innerHTML = itemsHtml +
+      '<div class="window.cart-summary-box">' +
+      '<div class="window.cart-summary-row"><span>جمع جزء</span><span>' + formatCartNumber(totals.subtotal) + ' تومان</span></div>' +
+      (totals.volumeDiscount ? '<div class="window.cart-summary-row discount-highlight"><span>' + volumeLabel + '</span><span>− ' + formatCartNumber(totals.volumeDiscount) + ' تومان</span></div>' : '') +
+      (totals.couponDiscount ? '<div class="window.cart-summary-row discount-highlight"><span>کد تخفیف TARAZ1404 (۱۴٪)</span><span>− ' + formatCartNumber(totals.couponDiscount) + ' تومان</span></div>' : '') +
+      '<div class="window.cart-summary-row total"><span>مبلغ قابل پرداخت</span><span>' + formatCartNumber(totals.total) + ' تومان</span></div>' +
+      '</div><div class="coupon-input-group"><input class="coupon-input" id="cartCouponInput" type="text" placeholder="کد تخفیف را وارد کنید" value="' + escapeCartText(appliedCoupon) + '"><button class="coupon-btn" type="button" onclick="applyCartCoupon()">اعمال کد</button></div>' +
+      '<p id="cartCouponMessage" style="font-size:12px; margin:8px 0 0; color:' + (appliedCoupon ? '#2da878' : '#666') + ';">' + (appliedCoupon ? 'کد تخفیف با موفقیت اعمال شد.' : '') + '</p>';
+  }
+
+  function applyCartCoupon() {
+    const input = document.getElementById('cartCouponInput');
+    const message = document.getElementById('cartCouponMessage');
+    const code = input ? input.value.trim().toUpperCase() : '';
+    if (code === 'TARAZ1404') {
+      appliedCoupon = code;
+      updateCartUI();
+      const updatedMessage = document.getElementById('cartCouponMessage');
+      if (updatedMessage) updatedMessage.textContent = 'کد تخفیف ۱۴٪ با موفقیت اعمال شد.';
+    } else {
+      appliedCoupon = '';
+      updateCartUI();
+      const updatedMessage = document.getElementById('cartCouponMessage') || message;
+      if (updatedMessage) {
+        updatedMessage.textContent = code ? 'کد تخفیف نامعتبر است.' : 'لطفاً کد تخفیف را وارد کنید.';
+        updatedMessage.style.color = '#e53e3e';
+      }
+    }
+  }
+
+  function changeCartQty(id, delta) {
+    const item = window.cart.find(function (product) { return product.id === id; });
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) window.cart.splice(window.cart.indexOf(item), 1);
+    updateCartUI();
+  }
+
+  function addToCart(id, title, price) {
+    const item = window.cart.find(function (product) { return product.id === id; });
+    if (item) item.qty += 1;
+    else window.cart.push({ id: id, title: title, price: Number(price) || 0, qty: 1 });
+    updateCartUI();
+    openCart();
+  }
+
+  // برای onclickهای inline، تابع addToCart صریحاً روی window منتشر می‌شود.
+  window.addToCart = addToCart;
+
+  function openCart() {
+    updateCartUI();
+    const modal = document.getElementById('cartModalBackdrop');
+    if (modal) {
+      modal.style.display = 'flex';
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function openCartModal() { openCart(); }
+
+  function closeCartModal() {
+    const modal = document.getElementById('cartModalBackdrop');
+    if (modal) {
+      modal.classList.remove('active');
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function clearCart() {
+    window.cart.length = 0;
+    appliedCoupon = '';
+    updateCartUI();
+  }
+
+  function proceedToGateway() {
+    if (!window.cart.length) {
+      if (typeof alert === 'function') alert('سبد خرید شما خالی است.');
+      return;
+    }
+    const amount = document.getElementById('gatewayPayAmount');
+    if (amount) amount.textContent = formatCartNumber(getCartTotals().total);
+    const modal = document.getElementById('bankModalBackdrop');
+    if (modal) {
+      modal.style.display = 'flex';
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeBankModal() {
+    const modal = document.getElementById('bankModalBackdrop');
+    if (modal) {
+      modal.classList.remove('active');
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function closeBankGateway() { closeBankModal(); }
+
+  function simulateSuccessfulPayment() {
+    closeBankModal();
+    closeCartModal();
+    clearCart();
+    if (typeof alert === 'function') alert('پرداخت با موفقیت شبیه‌سازی شد.');
+  }
+/* ================= مدیریت احراز هویت و قفل صفحات ================= */
+let captchaAnswer = 0;
+let pendingRedirectUrl = null;
+
+// بررسی وضعیت لاگین
+function isUserLoggedIn() {
+    return localStorage.getItem('taraz_auth_logged_in') === 'true';
+}
+
+// ساخت سوال ریاضی تصادفی (کپچا)
+function generateCaptcha(displayId) {
+    const n1 = Math.floor(Math.random() * 8) + 2;
+    const n2 = Math.floor(Math.random() * 7) + 1;
+    captchaAnswer = n1 + n2;
+    const el = document.getElementById(displayId);
+    if (el) el.innerText = `${n1} + ${n2} = ؟`;
+}
+
+// باز و بسته کردن مودال
+function openAuthModal(targetUrl = null) {
+    pendingRedirectUrl = targetUrl;
+    const modal = document.getElementById('authModalBackdrop');
+    if (modal) {
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        switchAuthTab('login');
+    }
+}
+
+function closeAuthModal() {
+    const modal = document.getElementById('authModalBackdrop');
+    if (modal) {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+}
+
+// جابجایی تب‌ها
+function switchAuthTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('tabBtnLogin').classList.toggle('active', isLogin);
+    document.getElementById('tabBtnRegister').classList.toggle('active', !isLogin);
+    document.getElementById('loginForm').classList.toggle('active', isLogin);
+    document.getElementById('registerForm').classList.toggle('active', !isLogin);
+    
+    // پاکسازی پیام‌ها و ایجاد کپچا
+    document.getElementById('loginMsg').className = 'auth-msg';
+    document.getElementById('regMsg').className = 'auth-msg';
+    generateCaptcha(isLogin ? 'loginCaptchaText' : 'regCaptchaText');
+}
+
+// دکمه ورود/خروج هدر
+function handleAuthAction() {
+    if (isUserLoggedIn()) {
+        // به جای خروج مستقیم، داشبورد کاربری باز شود
+        if (typeof openDashboard === 'function') {
+            openDashboard();
+        } else {
+            alert('تابع داشبورد بارگذاری نشده است.');
+        }
+    } else {
+        openAuthModal();
+    }
+}
+
+
+function updateHeaderAuthUI() {
+    const btn = document.getElementById('headerAuthBtn');
+    if (!btn) return;
+
+    const user = JSON.parse(localStorage.getItem('taraz_auth_user'));
+    const savedAvatar = localStorage.getItem('taraz_user_avatar');
+
+    if (isUserLoggedIn() && user) {
+        // اگر کاربر عکس داشت، آن را نمایش بده؛ اگر نداشت، همان آیکون پیش‌فرض سبز را بگذار
+        const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2327ae60'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>";
+        const avatarSrc = savedAvatar ? savedAvatar : defaultAvatar;
+
+        btn.innerHTML = `
+            <span style="display:inline-flex; align-items:center; gap:8px;">
+                <img src="${avatarSrc}" alt="پروفایل" style="width:28px; height:28px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,0.4);">
+                <span>${user.name}</span>
+            </span>
+        `;
+    } else {
+        btn.innerHTML = 'ورود، ثبت نام';
+    }
+}
+
+
+
+// ثبت ورود
+function handleLoginSubmit(e) {
+    e.preventDefault();
+    const phone = document.getElementById('loginPhone').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const captcha = parseInt(document.getElementById('loginCaptchaInput').value.trim(), 10);
+    const msg = document.getElementById('loginMsg');
+
+    if (captcha !== captchaAnswer) {
+        msg.className = 'auth-msg error';
+        msg.innerText = 'کد امنیتی اشتباه است. دوباره تلاش کنید.';
+        generateCaptcha('loginCaptchaText');
+        return;
+    }
+    if (!/^09[0-9]{9}$/.test(phone)) {
+        msg.className = 'auth-msg error';
+        msg.innerText = 'شماره موبایل نامعتبر است (مثال: 09121234567)';
+        return;
+    }
+
+    // ذخیره وضعیت ورود
+    localStorage.setItem('taraz_auth_logged_in', 'true');
+    localStorage.setItem('taraz_auth_user', JSON.stringify({ phone, name: 'کاربر گرامی' }));
+    msg.className = 'auth-msg success';
+    msg.innerText = 'ورود با موفقیت انجام شد.';
+    
+    setTimeout(() => {
+        closeAuthModal();
+        updateHeaderAuthUI();
+        if (pendingRedirectUrl) {
+            window.location.href = pendingRedirectUrl;
+        }
+    }, 700);
+}
+
+// ارسال ثبت‌نام
+function handleRegisterSubmit(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const pass = document.getElementById('regPass').value.trim();
+    const passConfirm = document.getElementById('regPassConfirm').value.trim();
+    const captcha = parseInt(document.getElementById('regCaptchaInput').value.trim(), 10);
+    const msg = document.getElementById('regMsg');
+
+    if (captcha !== captchaAnswer) {
+        msg.className = 'auth-msg error';
+        msg.innerText = 'کد امنیتی اشتباه است.';
+        generateCaptcha('regCaptchaText');
+        return;
+    }
+    if (!/^09[0-9]{9}$/.test(phone)) {
+        msg.className = 'auth-msg error';
+        msg.innerText = 'فرمت شماره همراه نامعتبر است (مثال: 09123456789)';
+        return;
+    }
+    if (pass.length < 6) {
+        msg.className = 'auth-msg error';
+        msg.innerText = 'رمز عبور باید حداقل ۶ رقم یا کاراکتر باشد.';
+        return;
+    }
+    if (pass !== passConfirm) {
+        msg.className = 'auth-msg error';
+        msg.innerText = 'تکرار رمز عبور همخوانی ندارد.';
+        return;
+    }
+
+    localStorage.setItem('taraz_auth_logged_in', 'true');
+    localStorage.setItem('taraz_auth_user', JSON.stringify({ name, phone }));
+    msg.className = 'auth-msg success';
+    msg.innerText = 'ثبت‌نام با موفقیت انجام شد. در حال ورود...';
+
+    setTimeout(() => {
+        closeAuthModal();
+        updateHeaderAuthUI();
+        if (pendingRedirectUrl) {
+            window.location.href = pendingRedirectUrl;
+        }
+    }, 700);
+}
+
+// گیت‌کیپینگ: قفل کردن تمام صفحات به جز دیباچه و صفحه اصلی
+document.addEventListener('DOMContentLoaded', () => {
+    updateHeaderAuthUI();
+
+    document.querySelectorAll('a').forEach(link => {
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+
+        // صفحات مجاز بدون لاگین: فقط صفحه اصلی و دیباچه
+        const isAllowedFree = href.includes('index.html') || href.includes('dibacheh.html') || href === './';
+
+        if (!isAllowedFree) {
+            link.addEventListener('click', (ev) => {
+                if (!isUserLoggedIn()) {
+                    ev.preventDefault();
+                    openAuthModal(href);
+                }
+            });
+        }
+    });
+});
+/* ================= منطق جاوااسکریپت داشبورد کاربر ================= */
+function openDashboard() {
+    const modal = document.getElementById('userDashboardModal');
+    if (modal) {
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        loadUserDataToDashboard();
+    }
+}
+
+function closeDashboard() {
+    const modal = document.getElementById('userDashboardModal');
+    if (modal) {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+}
+
+function switchDashTab(tabName, btnEl) {
+    document.querySelectorAll('.dash-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.dash-tab-btn').forEach(b => b.classList.remove('active'));
+
+    const targetPane = document.getElementById('dashPane' + tabName.charAt(0).toUpperCase() + tabName.slice(1));
+    if (targetPane) targetPane.classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+}
+
+function loadUserDataToDashboard() {
+    const user = JSON.parse(localStorage.getItem('taraz_auth_user') || '{}');
+    document.getElementById('editFullName').value = user.name || '';
+    document.getElementById('editPhone').value = user.phone || '09120000000';
+    document.getElementById('editEmail').value = user.email || '';
+    document.getElementById('editProvince').value = user.province || '';
+    document.getElementById('dashWelcomeName').innerText = user.name || 'کاربر گرامی';
+    
+    if (user.avatar) {
+        document.getElementById('dashUserAvatar').src = user.avatar;
+    }
+    
+    const lastLogin = localStorage.getItem('taraz_last_login_time') || new Date().toLocaleString('fa-IR');
+    document.getElementById('dashLastLoginInfo').innerText = `آخرین ورود: ${lastLogin} | خروج قبلی: ثبت شد`;
+    const savedAvatar = localStorage.getItem('taraz_user_avatar');
+if (savedAvatar) {
+    const dashAvatar = document.getElementById('dashUserAvatar');
+    if (dashAvatar) dashAvatar.src = savedAvatar;
+}
+
+}
+
+// آپلود عکس پروفایل
+function handleAvatarUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+        // بررسی حجم عکس (حداکثر10 مگابایت برای جلوگیری از پر شدن حافظه مرورگر)
+        if (file.size > 10 * 1024 * 1024) {
+            alert('حجم عکس انتخابی نباید بیشتر از ۲ مگابایت باشد.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const base64Data = e.target.result;
+            
+            // ۱. ذخیره عکس جدید در حافظه مرورگر
+            localStorage.setItem('taraz_user_avatar', base64Data);
+
+            // ۲. آپدیت فوری عکس داخل داشبورد (همان کدی که دارید)
+            const dashAvatar = document.getElementById('dashUserAvatar');
+            if (dashAvatar) {
+                dashAvatar.src = base64Data;
+            }
+
+            // ۳. آپدیت فوری عکس در هدر سایت بدون نیاز به رفرش
+            updateHeaderAuthUI();
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+
+// ذخیره پروفایل
+function saveUserProfile(e) {
+    e.preventDefault();
+    let user = JSON.parse(localStorage.getItem('taraz_auth_user') || '{}');
+    user.name = document.getElementById('editFullName').value.trim();
+    user.email = document.getElementById('editEmail').value.trim();
+    user.province = document.getElementById('editProvince').value.trim();
+    
+    localStorage.setItem('taraz_auth_user', JSON.stringify(user));
+    document.getElementById('dashWelcomeName').innerText = user.name;
+    updateHeaderAuthUI();
+    alert('اطلاعات پروفایل با موفقیت ذخیره شد.');
+}
+
+// ارسال تیکت
+function submitSupportTicket(e) {
+    e.preventDefault();
+    const subj = document.getElementById('ticketSubject').value;
+    const body = document.getElementById('ticketBody').value;
+    
+    let tickets = JSON.parse(localStorage.getItem('taraz_user_tickets') || '[]');
+    tickets.push({ subject: subj, body: body, date: new Date().toLocaleDateString('fa-IR'), status: 'در انتظار پاسخ' });
+    localStorage.setItem('taraz_user_tickets', JSON.stringify(tickets));
+    
+    alert('تیکت شما با موفقیت ثبت شد و به دست کارشناسان رسید.');
+    e.target.reset();
+    renderUserTickets();
+}
+
+function renderUserTickets() {
+    let tickets = JSON.parse(localStorage.getItem('taraz_user_tickets') || '[]');
+    const container = document.getElementById('userTicketsHistory');
+    if (!container) return;
+    if (tickets.length === 0) {
+        container.innerHTML = 'هنوز تیکتی ارسال نکرده‌اید.';
+        return;
+    }
+    container.innerHTML = tickets.map(t => `
+        <div class="list-item-card" style="margin-top:8px;">
+            <div>
+                <strong>موضوع: ${t.subject}</strong>
+                <p style="margin:3px 0 0; font-size:11px; color:#555;">${t.body}</p>
+            </div>
+            <span style="background:#e7f4ed; color:#27ae60; padding:4px 10px; border-radius:15px; font-size:11px;">${t.status}</span>
+        </div>
+    `).join('');
+}
+
+// اتصال دکمه هدر به باز شدن داشبورد در صورت ورود
+// در تابع handleAuthAction قبلی، این شرط را برای کاربران لاگین‌شده قرار دهید:
+/*
+if (isUserLoggedIn()) {
+    openDashboard(); // به جای پاپ‌آپ خروج، داشبورد باز شود
+}
+*/
+function userLogout() {
+    if (confirm('آیا قصد خروج از حساب کاربری را دارید؟')) {
+        localStorage.removeItem('taraz_auth_logged_in');
+        localStorage.removeItem('taraz_auth_user');
+        closeDashboard();
+        updateHeaderAuthUI();
+        alert('با موفقیت از حساب کاربری خارج شدید.');
+    }
+}
+
+</script>
+
+<!-- ================== مودال سبد خرید و فاکتور ================== -->
+<div class="taraz-modal-backdrop" id="cartModalBackdrop">
+  <div class="taraz-cart-modal">
+    <div class="taraz-modal-header">
+      <h3>🛒 سبد خرید و پیش‌فاکتور محصولات</h3>
+      <button class="taraz-modal-close" onclick="closeCartModal()">✕</button>
+    </div>
+    
+    <div class="taraz-modal-body" id="cartModalBody">
+      <!-- اقلام سبد به صورت پویا اینجا لود می‌شوند -->
+    </div>
+
+    <div class="taraz-modal-footer">
+      <button style="background:transparent; border:none; color:#e53e3e; cursor:pointer; font-size:13px;" onclick="clearCart()">خالی کردن سبد</button>
+      <button class="checkout-btn" onclick="proceedToGateway()">تکمیل خرید و پرداخت بانکی ➔</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================== مودال شبیه‌سازی درگاه بانکی ================== -->
+<div class="taraz-modal-backdrop" id="bankModalBackdrop">
+  <div class="bank-gateway-modal">
+    <div class="bank-logo">🏛️</div>
+    <h3 style="margin:5px 0; color:#1b4d3e;">درگاه پرداخت امن شاپرک</h3>
+    <p style="font-size:12.5px; color:#666;">پایگاه رسمی پرداخت الکترونیک رسانه تراز</p>
+    
+    <div style="background:#f4f8f6; padding:10px; border-radius:8px; margin:15px 0; font-size:13px; font-weight:bold; color:#11382c;">
+      مبلغ قابل پرداخت: <span id="gatewayPayAmount">۰</span> تومان
+    </div>
+
+    <div class="bank-fields">
+      <label>شماره کارت ۱۶ رقمی</label>
+      <input type="text" placeholder="6037-xxxx-xxxx-xxxx" maxlength="19">
+      
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;"><label>رمز دوم اینترنتی</label><input type="password" placeholder="رمز پویا" maxlength="8"></div>
+        <div style="flex:1;"><label>CVV2</label><input type="password" placeholder="کد ۳ یا ۴ رقمی" maxlength="4"></div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:15px;">
+      <button style="flex:1; background:#e53e3e; color:#fff; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold;" onclick="closeBankGateway()">انصراف</button>
+      <button style="flex:1; background:#2da878; color:#fff; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold;" onclick="simulateSuccessfulPayment()">پرداخت موفق ✓</button>
+    </div>
+  </div>
+</div>
+<!-- پنجره پاپ‌آپ ورود و ثبت نام جهادی -->
+<div class="auth-modal-backdrop" id="authModalBackdrop" role="dialog" aria-hidden="true" onclick="if(event.target===this) closeAuthModal();">
+  <div class="auth-modal-box">
+    <div class="auth-header">
+      <h3 id="authModalTitle">ورود / عضویت در رسانه تراز</h3>
+      <button type="button" class="auth-close-btn" onclick="closeAuthModal()" aria-label="بستن">&times;</button>
+    </div>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab-btn active" id="tabBtnLogin" onclick="switchAuthTab('login')">ورود به سامانه</button>
+      <button type="button" class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthTab('register')">ثبت‌نام جهادی</button>
+    </div>
+    <div class="auth-body">
+      <!-- پنل ورود -->
+      <form id="loginForm" class="auth-pane active" onsubmit="handleLoginSubmit(event)">
+        <div class="auth-group">
+          <label>شماره موبایل</label>
+          <input type="tel" id="loginPhone" placeholder="۰۹۱۲۳۴۵۶۷۸۹" dir="ltr" required>
+        </div>
+        <div class="auth-group">
+          <label>رمز عبور</label>
+          <input type="password" id="loginPass" placeholder="رمز عبور خود را وارد کنید" required>
+        </div>
+        <div class="auth-group">
+          <label>کد امنیتی</label>
+          <div class="captcha-box">
+            <span class="captcha-display" id="loginCaptchaText">...</span>
+            <input type="text" id="loginCaptchaInput" placeholder="پاسخ" style="width: 110px;" required>
+          </div>
+        </div>
+        <button type="submit" class="auth-submit-btn">ورود به سامانه ←</button>
+        <div class="auth-msg" id="loginMsg"></div>
+      </form>
+
+      <!-- پنل ثبت نام -->
+      <form id="registerForm" class="auth-pane" onsubmit="handleRegisterSubmit(event)">
+        <div class="auth-group">
+          <label>نام و نام خانوادگی</label>
+          <input type="text" id="regName" placeholder="مثال: علی محمدی" required>
+        </div>
+        <div class="auth-group">
+          <label>شماره همراه</label>
+          <input type="tel" id="regPhone" placeholder="۰۹۱۲۳۴۵۶۷۸۹" dir="ltr" required>
+        </div>
+        <div class="auth-group">
+          <label>تعیین رمز عبور (حداقل ۶ کاراکتر)</label>
+          <input type="password" id="regPass" placeholder="رمز عبور" required>
+        </div>
+        <div class="auth-group">
+          <label>تکرار رمز عبور</label>
+          <input type="password" id="regPassConfirm" placeholder="تکرار رمز عبور" required>
+        </div>
+        <div class="auth-group">
+          <label>کد امنیتی</label>
+          <div class="captcha-box">
+            <span class="captcha-display" id="regCaptchaText">...</span>
+            <input type="text" id="regCaptchaInput" placeholder="پاسخ" style="width: 110px;" required>
+          </div>
+        </div>
+        <button type="submit" class="auth-submit-btn">تکمیل ثبت‌نام و ورود ←</button>
+        <div class="auth-msg" id="regMsg"></div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- مودال داشبورد و پنل کاربری -->
+<div class="dashboard-modal" id="userDashboardModal" role="dialog" aria-hidden="true" onclick="if(event.target===this) closeDashboard();">
+  <div class="dashboard-box">
+    <div class="dash-header">
+      <h2>پیشخوان خدمات جهادی و کاربری</h2>
+      <button type="button" class="auth-close-btn" onclick="closeDashboard()" aria-label="بستن">&times;</button>
+    </div>
+    <div class="dash-content">
+      <!-- منوی کناری داشبورد -->
+      <div class="dash-sidebar">
+        <button type="button" class="dash-tab-btn active" onclick="switchDashTab('profile', this)">👤 تکمیل پروفایل</button>
+        <button type="button" class="dash-tab-btn" onclick="switchDashTab('courses', this)">🎓 دوره‌های ثبت‌نامی</button>
+        <button type="button" class="dash-tab-btn" onclick="switchDashTab('orders', this)">🛍️ تاریخچه خریدها</button>
+        <button type="button" class="dash-tab-btn" onclick="switchDashTab('notifs', this)">🔔 اعلانات سامانه</button>
+        <button type="button" class="dash-tab-btn" onclick="switchDashTab('tickets', this)">💬 پشتیبانی و تیکت</button>
+      </div>
+
+      <!-- محتوای تب‌ها -->
+      <div class="dash-body">
+        <!-- تب ۱: پروفایل -->
+        <div class="dash-pane active" id="dashPaneProfile">
+          <div class="dash-card">
+            <div class="profile-flex">
+              <div class="profile-avatar-container">
+                <img id="dashUserAvatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2327ae60'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>" alt="آواتار">
+                <label class="avatar-upload-label">
+                  تغییر عکس
+                  <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+                </label>
+              </div>
+              
+              <div>
+                <h3 id="dashWelcomeName" style="margin:0 0 5px; color:#144637;">کاربر گرامی</h3>
+                <p id="dashLastLoginInfo" style="margin:0; font-size:12px; color:#666;">آخرین ورود: امروز</p>
+              </div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <h4 style="margin-top:0; color:#144637;">ویرایش مشخصات فردی</h4>
+            <form onsubmit="saveUserProfile(event)">
+              <div class="dash-grid-2">
+                <div class="dash-input-group">
+                  <label>نام و نام خانوادگی</label>
+                  <input type="text" id="editFullName" required>
+                </div>
+                <div class="dash-input-group">
+                  <label>شماره موبایل (ثابت)</label>
+                  <input type="tel" id="editPhone" readonly style="background:#eee; cursor:not-allowed;">
+                </div>
+                <div class="dash-input-group">
+                  <label>ایمیل</label>
+                  <input type="email" id="editEmail" placeholder="example@gmail.com" dir="ltr">
+                </div>
+                <div class="dash-input-group">
+                  <label>استان / حوزه فعالیت</label>
+                  <input type="text" id="editProvince" placeholder="مثال: تهران - منطقه ۱۸">
+                </div>
+              </div>
+              <button type="submit" class="dash-btn">ذخیره تغییرات مشخصات</button>
+              <button type="button" onclick="userLogout()" style="background:#e74c3c; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:700; margin-top:10px; cursor:pointer;">خروج از حساب کاربری</button>
+
+            </form>
+          </div>
+        </div>
+
+        <!-- تب ۲: دوره‌ها -->
+        <div class="dash-pane" id="dashPaneCourses">
+          <div class="dash-card">
+            <h3 style="margin-top:0; color:#144637;">دوره‌های آموزشی و جهادی ثبت‌نام‌شده</h3>
+            <div class="order-list" id="dashCoursesList">
+              <div class="list-item-card">
+                <div>
+                  <strong>دوره تخصصی زیست رسانه‌ای و جهاد تبیین</strong>
+                  <p style="margin:4px 0 0; font-size:11px; color:#666;">وضعیت: فعال و در حال آموزش</p>
+                </div>
+                <span style="background:#e7f4ed; color:#27ae60; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700;">تاییدشده</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تب ۳: خریدها -->
+        <div class="dash-pane" id="dashPaneOrders">
+          <div class="dash-card">
+            <h3 style="margin-top:0; color:#144637;">تاریخچه خرید کتاب و محصولات</h3>
+            <div class="order-list" id="dashOrdersList">
+              <div class="list-item-card">
+                <div>
+                  <strong>کتاب زیست رسانه‌ای (نسخه چاپی)</strong>
+                  <p style="margin:4px 0 0; font-size:11px; color:#666;">مبلغ: ۱۵۰,۰۰۰ تومان - رهگیری پستی</p>
+                </div>
+                <span style="background:#e7f4ed; color:#27ae60; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700;">پرداخت موفق</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تب ۴: اعلانات -->
+        <div class="dash-pane" id="dashPaneNotifs">
+          <div class="dash-card">
+            <h3 style="margin-top:0; color:#144637;">اعلانات و پیام‌های مدیران سامانه</h3>
+            <div class="notif-list">
+              <div class="list-item-card">
+                <div>
+                  <strong>خوش آمدید به گروه جهادی رسانه تراز</strong>
+                  <p style="margin:4px 0 0; font-size:11px; color:#666;">حساب کاربری شما با موفقیت فعال شد. از بخش کارگاه‌ها دیدن فرمایید.</p>
+                </div>
+                <span style="font-size:11px; color:#888;">امروز</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تب ۵: تیکت پشتیبانی -->
+        <div class="dash-pane" id="dashPaneTickets">
+          <div class="dash-card">
+            <h3 style="margin-top:0; color:#144637;">ارسال تیکت جدید به پشتیبانی</h3>
+            <form onsubmit="submitSupportTicket(event)">
+              <div class="dash-input-group">
+                <label>موضوع تیکت</label>
+                <input type="text" id="ticketSubject" placeholder="مثال: سوال در خصوص تحویل کتاب" required>
+              </div>
+              <div class="dash-input-group">
+                <label>متن پیام</label>
+                <textarea id="ticketBody" rows="4" placeholder="پیام خود را بنویسید..." required></textarea>
+              </div>
+              <button type="submit" class="dash-btn">ارسال تیکت پشتیبانی</button>
+            </form>
+          </div>
+          <div class="dash-card">
+            <h4 style="margin-top:0; color:#144637;">تیکت‌های ارسالی شما</h4>
+            <div id="userTicketsHistory" style="font-size:13px; color:#555;">هنوز تیکتی ارسال نکرده‌اید.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

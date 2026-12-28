@@ -1,0 +1,19 @@
+# dependencies (dev only — the site itself has none)
+node_modules/
+
+# local environment and generated secrets
+.env
+.env.local
+*.pem
+*.key
+
+# runtime data (request forms, backups)
+/data/
+*.ndjson
+*.tar.gz
+*.log
+
+# build/preview artefacts
+/tmp/
+/.cache/
+.DS_Store
