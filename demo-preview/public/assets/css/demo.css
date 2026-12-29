@@ -1,23 +1,28 @@
-/* Demo-preview only: a slim, clearly labelled strip injected by demo-preview/server.mjs.
-   Colours reuse the Resane123 deep-green identity so the mirror keeps its original look. */
+/* Demo-preview ONLY — never copied to the production site.
+ *
+ * A slim, in-flow strip pinned to the very top of every demo page.
+ * It participates in normal document layout (it is NOT position:fixed),
+ * so it never overlaps the header, menus, buttons, forms or images:
+ * the page simply starts below it. The sticky production header sticks
+ * to the viewport top only after this strip has scrolled away.
+ */
+
 .demo-preview-banner {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  z-index: 10000;
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.35rem;
-  padding: 0.4rem 0.9rem;
-  background: #0b3a2e;
-  color: #ffffff;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.9rem;
+  background: #0a1120;
+  color: #e8edf7;
   border-bottom: 2px solid #d9a441;
   font-size: 0.8rem;
-  line-height: 1.6;
+  font-weight: 600;
+  line-height: 1.7;
   text-align: center;
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.18);
 }
 
 .demo-preview-banner strong {
@@ -25,19 +30,69 @@
   font-weight: 800;
 }
 
-body {
-  padding-top: 2.75rem;
+/* Small pill rendered by the production app.js into [data-demo-slot] when
+ * the host looks like a demo host. Kept tiny so it never crowds the header. */
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid #d9a441;
+  background: rgb(217 164 65 / 0.14);
+  color: #ffd88a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* Demo-only admin upload widget (demo-admin.js). */
+.demo-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--line, #334155);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.03);
+}
+
+.demo-upload__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.demo-upload__preview {
+  inline-size: 100%;
+  max-inline-size: 260px;
+  block-size: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line, #334155);
+}
+
+.demo-upload__note {
+  font-size: 0.72rem;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.7;
 }
 
 @media (max-width: 640px) {
   .demo-preview-banner {
-    min-height: 3rem;
-    padding: 0.45rem 0.7rem;
+    padding: 0.5rem 0.7rem;
     font-size: 0.72rem;
-    line-height: 1.55;
+    line-height: 1.65;
   }
 
-  body {
-    padding-top: 3.35rem;
+  .demo-badge {
+    font-size: 0.65rem;
+  }
+}
+
+@media print {
+  .demo-preview-banner {
+    display: none;
   }
 }

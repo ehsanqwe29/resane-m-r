@@ -1,6 +1,7 @@
-# فهرست فایل‌های جدید (demo-preview)
+# فهرست فایل‌های نسخه نمایشی میم ر (demo-preview)
 
-تولیدشده در پایان ساخت Demo. فایل‌های runtime با پسوند `.ndjson` داخل `data/` هنگام اجرا ساخته می‌شوند و در این فهرست تحویل نیامده‌اند.
+ساختار پس از بازسازی کامل بر اساس نسخه جدید «میم ر» (PR شماره ۳).
+فایل‌های runtime در `data/` (دیتابیس SQLite و تصاویر آپلودشده) داخل Git نیستند و هنگام اجرا ساخته می‌شوند.
 
 ```text
 demo-preview/.gitignore
@@ -9,6 +10,8 @@ demo-preview/README.md
 demo-preview/TEST-REPORT.md
 demo-preview/package.json
 demo-preview/public/404.html
+demo-preview/public/about.html
+demo-preview/public/account.html
 demo-preview/public/admin.html
 demo-preview/public/assets/css/demo.css
 demo-preview/public/assets/css/main.css
@@ -20,28 +23,51 @@ demo-preview/public/assets/images/book-zist-resanei.webp
 demo-preview/public/assets/images/favicon.svg
 demo-preview/public/assets/images/hero-media-1024.webp
 demo-preview/public/assets/images/hero-media-640.webp
+demo-preview/public/assets/images/home/hero-1200.webp
+demo-preview/public/assets/images/home/hero-2400.webp
+demo-preview/public/assets/images/home/lens-1000.webp
+demo-preview/public/assets/images/home/lens-2000.webp
+demo-preview/public/assets/images/home/traffic-1125.webp
+demo-preview/public/assets/images/home/traffic-700.webp
 demo-preview/public/assets/images/og-default.jpg
+demo-preview/public/assets/js/account.js
 demo-preview/public/assets/js/admin.js
 demo-preview/public/assets/js/app.js
+demo-preview/public/assets/js/auth.js
+demo-preview/public/assets/js/books.js
+demo-preview/public/assets/js/demo-admin.js
+demo-preview/public/assets/js/demo.js
+demo-preview/public/assets/js/events.js
 demo-preview/public/assets/js/festivals.js
 demo-preview/public/assets/js/forms.js
 demo-preview/public/assets/js/gallery.js
+demo-preview/public/assets/js/home.js
 demo-preview/public/assets/js/lib/dates.js
 demo-preview/public/assets/js/lib/tariffs.js
+demo-preview/public/assets/js/products.js
 demo-preview/public/assets/js/request.js
 demo-preview/public/assets/js/runtime-config.js
 demo-preview/public/assets/js/workshops.js
 demo-preview/public/assets/site.webmanifest
+demo-preview/public/books.html
+demo-preview/public/contact.html
 demo-preview/public/dibacheh.html
+demo-preview/public/events.html
 demo-preview/public/faeraneh.html
 demo-preview/public/faq.html
 demo-preview/public/festivals.html
 demo-preview/public/gallery.html
 demo-preview/public/index.html
+demo-preview/public/login.html
 demo-preview/public/magazine.html
+demo-preview/public/media.html
 demo-preview/public/mim-request.html
+demo-preview/public/products.html
+demo-preview/public/register.html
 demo-preview/public/robots.txt
 demo-preview/public/sitemap.xml
 demo-preview/public/workshops.html
 demo-preview/server.mjs
+demo-preview/sync-from-site.mjs
+demo-preview/tests/
 ```

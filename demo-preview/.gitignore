@@ -1,8 +1,8 @@
-# Demo runtime data (regenerated from the built-in fake seed on start)
-data/*.ndjson
-*.log
+# Demo runtime data: SQLite DB, WAL files and uploaded images — never commit.
+data/
 
-# Local env / deps if a host or user adds them
+# Local env / deps / logs
 .env
 .env.local
 node_modules/
+*.log

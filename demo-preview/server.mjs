@@ -1,1471 +1,1337 @@
-#!/usr/bin/env node
 /**
- * Resane123 — standalone demo server (demo-preview/)
+ * میم ر — DEMO server (standalone, fake data only).
  *
- * This file is intentionally independent from the production server: it imports
- * nothing from ../server or ../shared, serves the copied public site from
- * ./public, and stores demo submissions only under ./data (override with
- * DEMO_DATA_DIR). It implements the same small API contract the copied
- * assets/js/forms.js and assets/js/admin.js already expect, backed by clearly
- * fake seed data plus append-only NDJSON written inside this folder.
+ * This server is fully independent of the production site:
+ *   - It never imports `../server/` and never touches the production DB.
+ *   - It serves only `demo-preview/public/` plus its own fake-data API.
+ *   - All data lives in its own SQLite file (Node 22 built-in `node:sqlite`)
+ *     under DEMO_DATA_DIR (default: demo-preview/data/) and uploads under
+ *     `<data dir>/uploads/`. Nothing writes to production assets.
  *
- * Run:  npm start        (PORT env is honoured; default demo port is 8090)
+ * The admin password comes ONLY from the DEMO_ADMIN_PASSWORD env var.
+ * There is no publishable default: on Render (or NODE_ENV=production) the
+ * server refuses to start without a strong (>= 12 chars) password; locally
+ * an ephemeral one is generated and printed once to the console.
+ *
+ * Env: PORT (Render assigns), HOST (default 0.0.0.0), DEMO_ADMIN_PASSWORD,
+ *      DEMO_DATA_DIR (e.g. /var/data on a Render Persistent Disk),
+ *      DEMO_ADMIN_EMAIL (default admin@mim-r.demo),
+ *      DEMO_COOKIE_SECURE (auto-detected from x-forwarded-proto/https).
  */
 import { createServer } from "node:http";
-import { appendFile, mkdir, readFile, stat } from "node:fs/promises";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-
-/* ------------------------------------------------------------------ paths */
+import { DatabaseSync } from "node:sqlite";
+import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 
 const DEMO_DIR = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = process.env.DEMO_PUBLIC_DIR
-  ? path.resolve(process.env.DEMO_PUBLIC_DIR)
-  : path.join(DEMO_DIR, "public");
-const DATA_DIR = process.env.DEMO_DATA_DIR
-  ? path.resolve(process.env.DEMO_DATA_DIR)
-  : path.join(DEMO_DIR, "data");
-const FILES = {
-  requests: path.join(DATA_DIR, "requests.ndjson"),
-  events: path.join(DATA_DIR, "status-events.ndjson"),
-  audit: path.join(DATA_DIR, "audit.ndjson"),
-};
-
+const PUBLIC_DIR = path.join(DEMO_DIR, "public");
+const DATA_DIR = path.resolve(process.env.DEMO_DATA_DIR || path.join(DEMO_DIR, "data"));
+const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
+const DB_PATH = path.join(DATA_DIR, "mim-r-demo.sqlite");
+const UPLOAD_MAX_BYTES = Math.min(10, Math.max(1, Number(process.env.DEMO_UPLOAD_MAX_MB || 3))) * 1024 * 1024;
+const ADMIN_EMAIL = String(process.env.DEMO_ADMIN_EMAIL || "admin@mim-r.demo").trim().toLowerCase();
 const HOST = process.env.HOST || "0.0.0.0";
-const PORT = Number.parseInt(process.env.PORT || process.env.DEMO_PORT || "8090", 10);
-const STARTED_AT = Date.now();
-const SESSION_TTL_SECONDS = 8 * 60 * 60;
-const COOKIE_NAME = "resane_demo_session";
+const PORT = Number(process.env.PORT || 10000);
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const COOKIE_NAME = "mimr_demo_session";
+const BANNER_TEXT = "نسخه نمایشی — اطلاعات این محیط آزمایشی است";
+const FAKE_PHONE = "۰۲۱-۵۵۵۰۱۰۱۰";
+const FAKE_MOBILE = "۰۹۹۹-۹۰۰۰۰۰۰";
 
-/** Fake demo-only credentials. Override DEMO_ADMIN_PASSWORD before public hosting. */
-const ADMIN_PASSWORD = process.env.DEMO_ADMIN_PASSWORD || "demo12345678";
-const ADMIN_ACTOR = process.env.DEMO_ADMIN_ACTOR || "مدیر دمو";
-const API_TOKEN = process.env.DEMO_API_TOKEN || "demo-readonly-token";
+/* ------------------------------------------------------------------ config */
 
-/* ------------------------------------------------------------- tiny helpers */
+const IS_ONLINE = process.env.NODE_ENV === "production" || process.env.RENDER === "true" || Boolean(process.env.RENDER_SERVICE_ID);
+const WEAK_PASSWORDS = new Set(["admin", "password", "admin123", "12345678", "changeme", "password123", "qwerty123456"]);
 
-const DAY = 86_400_000;
-const HOUR = 3_600_000;
-const isoAgo = (ms) => new Date(Date.now() - ms).toISOString();
-const ymdAhead = (days) => new Date(Date.now() + days * DAY).toISOString().slice(0, 10);
-const demoMobile = (n) => `091200000${String(n).padStart(2, "0")}`;
-
-const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
-const digits = (value) =>
-  String(value ?? "")
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .replace(/\D/g, "");
-
-function normalizeMobile(value) {
-  const normalized = digits(value).replace(/^0098/, "0").replace(/^98/, "0");
-  return /^09\d{9}$/.test(normalized) ? normalized : null;
-}
-
-const safeEqual = (a, b) =>
-  timingSafeEqual(
-    createHash("sha256").update(String(a)).digest(),
-    createHash("sha256").update(String(b)).digest(),
-  );
-
-function clientIp(request) {
-  if (process.env.DEMO_TRUST_PROXY !== "0") {
-    const forwarded = String(request.headers["x-forwarded-for"] ?? "")
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean)[0];
-    if (forwarded) return forwarded;
+function resolveAdminPassword() {
+  const fromEnv = String(process.env.DEMO_ADMIN_PASSWORD || "");
+  if (fromEnv) {
+    if (fromEnv.length < 12 || WEAK_PASSWORDS.has(fromEnv) || WEAK_PASSWORDS.has(fromEnv.toLowerCase()) || /^\d+$/.test(fromEnv) || /admin123|demo1234|password123/i.test(fromEnv)) {
+      console.error("[demo] DEMO_ADMIN_PASSWORD is too weak (min 12 chars, not a known default). Refusing to start.");
+      process.exit(1);
+    }
+    return fromEnv;
   }
-  return request.socket?.remoteAddress ?? "unknown";
-}
-
-function parseCookies(request) {
-  const jar = {};
-  for (const part of String(request.headers.cookie ?? "").split(";")) {
-    const index = part.indexOf("=");
-    if (index < 0) continue;
-    const name = part.slice(0, index).trim();
-    if (!name) continue;
-    const raw = part.slice(index + 1).trim();
-    try { jar[name] = decodeURIComponent(raw); } catch { jar[name] = raw; }
+  if (IS_ONLINE) {
+    console.error("[demo] DEMO_ADMIN_PASSWORD is not set. Refusing to start on an online host.");
+    process.exit(1);
   }
-  return jar;
+  const generated = `Demo-${randomBytes(9).toString("hex")}-Aa1`;
+  console.warn(`[demo] DEMO_ADMIN_PASSWORD unset (local run): ephemeral admin password for THIS run only: ${generated}`);
+  console.warn("[demo] Set DEMO_ADMIN_PASSWORD in the environment for a stable, private password.");
+  return generated;
 }
+const ADMIN_PASSWORD = resolveAdminPassword();
 
-function shouldUseSecureCookie(request) {
-  const configured = process.env.DEMO_COOKIE_SECURE;
-  if (configured === "1") return true;
-  if (configured === "0") return false;
-  const proto = String(request.headers["x-forwarded-proto"] ?? "").split(",")[0].trim();
-  return proto === "https" || request.socket?.encrypted === true;
-}
-
-function serializeCookie(request, name, value, maxAgeSeconds) {
-  const parts = [
-    `${name}=${encodeURIComponent(value)}`,
-    "Path=/",
-    "SameSite=Lax",
-    "HttpOnly",
-  ];
-  if (shouldUseSecureCookie(request)) parts.push("Secure");
-  parts.push(`Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`);
-  return parts.join("; ");
-}
-
-function originAllowed(request) {
-  const origin = request.headers.origin;
-  if (!origin) return true;
-  try {
-    const url = new URL(origin);
-    if (request.headers.host && url.host === request.headers.host) return true;
-    const extra = String(process.env.DEMO_ALLOWED_ORIGINS ?? "")
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean);
-    return extra.includes(url.origin);
-  } catch {
-    return false;
-  }
-}
-
-/* ------------------------------------------------------------------- HTTP */
-
-const SECURITY_HEADERS = {
-  "Content-Security-Policy": [
-    "default-src 'self'",
-    "script-src 'self'",
-    "style-src 'self'",
-    "img-src 'self' data:",
-    "font-src 'self'",
-    "connect-src 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    "base-uri 'none'",
-    "object-src 'none'",
-  ].join("; "),
-  "X-Content-Type-Options": "nosniff",
-  "X-Frame-Options": "DENY",
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
-  "Cross-Origin-Opener-Policy": "same-origin",
-};
+/* -------------------------------------------------------------- http utils */
 
 const MIME = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".mjs": "text/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".txt": "text/plain; charset=utf-8",
-  ".xml": "application/xml; charset=utf-8",
+  ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
+  ".avif": "image/avif", ".ico": "image/x-icon", ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
   ".webmanifest": "application/manifest+json",
 };
 
-function sendJson(response, status, payload, extraHeaders = {}) {
-  const body = Buffer.from(`${JSON.stringify(payload)}\n`, "utf8");
-  response.writeHead(status, {
-    ...SECURITY_HEADERS,
-    "Content-Type": MIME[".json"],
-    "Content-Length": body.length,
-    "Cache-Control": "no-store",
-    ...extraHeaders,
-  });
-  response.end(body);
-}
-
-const sendOk = (response, payload = {}) => sendJson(response, 200, { ok: true, ...payload });
-const sendError = (response, status, error, extraHeaders) =>
-  sendJson(response, status, { ok: false, error }, extraHeaders);
-const sendMethodNotAllowed = (response, allow) =>
-  sendError(response, 405, "روش درخواست پشتیبانی نمی‌شود.", { Allow: allow });
-
-async function readJsonBody(request, maxBytes = 16 * 1024) {
-  let size = 0;
-  const chunks = [];
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > maxBytes) {
-      const error = new Error("body too large");
-      error.status = 413;
-      throw error;
-    }
-    chunks.push(chunk);
-  }
-  if (!chunks.length) return {};
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    const error = new Error("invalid json");
-    error.status = 400;
-    throw error;
-  }
-}
-
-function log(event, meta = {}) {
-  console.log(JSON.stringify({ time: new Date().toISOString(), event, ...meta }));
-}
-
-/* ------------------------------------------------------------ rate limiting */
-
-function createLimiter({ windowMs, max }) {
-  const hits = new Map();
+function securityHeaders() {
   return {
-    consume(key) {
-      const now = Date.now();
-      const entry = hits.get(key);
-      if (!entry || now - entry.start >= windowMs) {
-        hits.set(key, { start: now, count: 1 });
-        return { allowed: true, retryAfterSeconds: 0 };
-      }
-      entry.count += 1;
-      if (entry.count > max) {
-        return {
-          allowed: false,
-          retryAfterSeconds: Math.max(1, Math.ceil((entry.start + windowMs - now) / 1000)),
-        };
-      }
-      return { allowed: true, retryAfterSeconds: 0 };
-    },
-    reset(key) { hits.delete(key); },
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Content-Security-Policy": [
+      "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'",
+      "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+    ].join("; "),
   };
 }
 
-const submitLimiter = createLimiter({ windowMs: 10 * 60_000, max: 60 });
-const loginLimiter = createLimiter({ windowMs: 15 * 60_000, max: 10 });
-
-/* ------------------------------------------------------- tariffs (demo copy) */
-
-const TARIFFS = {
-  baseInPerson: 2_000_000,
-  baseOnline: 800_000,
-  perPersonInPerson: 45_000,
-  perPersonOnline: 25_000,
-  discounts: { school: 0.4, mosque: 0.3, office: 0, company: 0, other: 0 },
-};
-
-function estimateEvent({ orgType, format, participants }) {
-  const online = format === "online";
-  const count = Math.max(0, Math.min(500, Math.trunc(Number(participants) || 0)));
-  const base = online ? TARIFFS.baseOnline : TARIFFS.baseInPerson;
-  const perPerson = online ? TARIFFS.perPersonOnline : TARIFFS.perPersonInPerson;
-  const gross = base + count * perPerson;
-  const discountRate = TARIFFS.discounts[orgType] ?? 0;
-  const discount = Math.round(gross * discountRate);
-  return {
-    base,
-    perPerson,
-    participants: count,
-    gross,
-    discountRate,
-    discount,
-    total: Math.max(0, gross - discount),
-    discountLabel:
-      discountRate === 0.4
-        ? "سوبسید جهادی مدارس (۴۰٪)"
-        : discountRate === 0.3
-          ? "تسهیلات فرهنگی مساجد و تشکل‌ها (۳۰٪)"
-          : "بدون تخفیف (تعرفه مصوب)",
-  };
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...securityHeaders() });
+  res.end(body);
+}
+function sendError(res, status, error, fields) {
+  return sendJson(res, status, fields ? { ok: false, error, fields } : { ok: false, error });
 }
 
-/* --------------------------------------------------- validation (demo mirror) */
-
-const KINDS = {
-  "mim-request": {
-    required: ["orgType", "orgName", "city", "participants", "fullName", "role", "mobile", "eventDate", "startTime", "format"],
-    validate(record) {
-      const errors = {};
-      if (!normalizeMobile(record.mobile)) errors.mobile = "شماره همراه معتبر نیست.";
-      const participants = Number(digits(record.participants));
-      if (!Number.isInteger(participants) || participants < 1 || participants > 500) errors.participants = "تعداد شرکت‌کنندگان معتبر نیست.";
-      if (!["school", "mosque", "office", "company", "other"].includes(record.orgType)) errors.orgType = "نوع مجموعه معتبر نیست.";
-      if (!["in_person", "online"].includes(record.format)) errors.format = "شیوه برگزاری معتبر نیست.";
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(record.eventDate) || Number.isNaN(Date.parse(`${record.eventDate}T00:00:00Z`))) errors.eventDate = "تاریخ معتبر نیست.";
-      if (!/^\d{2}:\d{2}$/.test(record.startTime)) errors.startTime = "ساعت شروع معتبر نیست.";
-      if (record.format === "in_person" && String(record.venue ?? "").trim().length < 5) errors.venue = "نشانی محل برگزاری لازم است.";
-      if (record.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(record.email)) errors.email = "قالب رایانامه درست نیست.";
-      return errors;
-    },
-  },
-  "workshop-signup": {
-    required: ["workshop", "fullName", "mobile"],
-    validate(record) {
-      const errors = {};
-      if (!normalizeMobile(record.mobile)) errors.mobile = "شماره همراه معتبر نیست.";
-      if (String(record.workshop).trim().length < 3) errors.workshop = "عنوان دوره مشخص نیست.";
-      return errors;
-    },
-  },
-  "faeraneh-join": {
-    required: ["fullName", "mobile"],
-    validate(record) {
-      const errors = {};
-      if (!normalizeMobile(record.mobile)) errors.mobile = "شماره همراه معتبر نیست.";
-      return errors;
-    },
-  },
-  newsletter: {
-    required: ["mobile"],
-    validate(record) {
-      const errors = {};
-      if (!normalizeMobile(record.mobile)) errors.mobile = "شماره همراه معتبر نیست.";
-      return errors;
-    },
-  },
-  "library-order": {
-    required: ["item", "fullName", "mobile"],
-    validate(record) {
-      const errors = {};
-      if (!normalizeMobile(record.mobile)) errors.mobile = "شماره همراه معتبر نیست.";
-      return errors;
-    },
-  },
-};
-
-const ALLOWED_FIELDS = [
-  "kind", "orgType", "orgName", "city", "participants", "fullName", "role", "mobile", "email",
-  "eventDate", "startTime", "format", "venue", "message", "workshop", "item", "consent", "page",
-];
-
-function sanitize(payload) {
-  const record = {};
-  for (const field of ALLOWED_FIELDS) {
-    if (!(field in payload)) continue;
-    if (field === "participants") record[field] = Number(digits(payload[field]));
-    else if (field === "consent") record[field] = payload[field] === true || payload[field] === "on" || payload[field] === "true" || payload[field] === 1;
-    else record[field] = text(payload[field], field === "message" ? 1000 : 120);
-  }
-  return record;
-}
-
-function validateSubmission(payload) {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return { status: 400, error: "داده ارسالی معتبر نیست." };
-  }
-  const kind = text(payload.kind, 40);
-  const schema = KINDS[kind];
-  if (!schema) return { status: 400, error: "نوع درخواست شناخته نشد." };
-
-  const record = sanitize(payload);
-  const missing = schema.required.filter((field) => record[field] === undefined || record[field] === "");
-  if (missing.length) return { status: 400, error: "تکمیل فیلدهای الزامی ضروری است.", fields: missing };
-  if (record.consent !== true) return { status: 400, error: "تأیید شرایط الزامی است." };
-
-  const errors = schema.validate(record);
-  if (Object.keys(errors).length) return { status: 400, error: "برخی فیلدها معتبر نیستند.", fields: errors };
-  return { kind, record };
-}
-
-/* ------------------------------------------------------------ status policy */
-
-const STATUSES = {
-  new: "جدید",
-  reviewing: "در حال بررسی",
-  follow_up: "نیازمند پیگیری",
-  approved: "تأیید شده",
-  rejected: "رد شده",
-  completed: "تکمیل شده",
-};
-const STATUS_KEYS = Object.keys(STATUSES);
-const TRANSITIONS = {
-  new: ["reviewing", "follow_up", "approved", "rejected"],
-  reviewing: ["follow_up", "approved", "rejected"],
-  follow_up: ["reviewing", "approved", "rejected"],
-  approved: ["completed", "rejected"],
-  rejected: [],
-  completed: [],
-};
-const TERMINAL_STATUSES = new Set(["rejected", "completed"]);
-const REOPEN_TARGET = "reviewing";
-const NOTE_REQUIRED = new Set(["rejected", "follow_up"]);
-const MIN_NOTE_LENGTH = 3;
-const allowedTransitions = (from) => TRANSITIONS[from] ?? [];
-const isTerminal = (status) => TERMINAL_STATUSES.has(status);
-const TRANSITIONS_FOR_UI = Object.fromEntries(STATUS_KEYS.map((key) => [key, allowedTransitions(key)]));
-
-const TRANSITION_MESSAGES = {
-  INVALID_STATUS: ["وضعیت ارسالی شناخته نشد.", 422],
-  NOTE_REQUIRED: ["برای این وضعیت، ثبت توضیح الزامی است (رد شده، نیازمند پیگیری و بازگشایی).", 422],
-  NOTE_TOO_SHORT: ["توضیح باید پس از حذف فاصله‌های اضافی حداقل ۳ نویسه باشد.", 422],
-  STORE_WRITE_FAILED: ["ذخیره‌سازی انجام نشد؛ هیچ تغییری ثبت نشد. چند لحظه بعد دوباره تلاش کنید.", 503],
-  INVALID_TRANSITION: ["این تغییر وضعیت مجاز نیست. گزینه‌های مجاز از وضعیت فعلی در فهرست مشخص شده‌اند.", 422],
-  INVALID_REOPEN_TARGET: ["بازگشایی فقط به وضعیت «در حال بررسی» ممکن است.", 422],
-  TERMINAL: ["این درخواست بسته شده است؛ برای تغییر، ابتدا آن را به‌صورت رسمی بازگشایی کنید.", 409],
-  UNCHANGED: ["این درخواست همین وضعیت را دارد.", 409],
-  STALE: ["وضعیت این درخواست توسط کاربر دیگری تغییر کرده است. اطلاعات تازه بارگذاری شد؛ تصمیم خود را دوباره بررسی کنید.", 409],
-  MISSING_ACTOR: ["نشست معتبر نیست.", 401],
-  NOT_FOUND: ["درخواستی با این کد یافت نشد.", 404],
-};
-
-const storeError = (status, code) => Object.assign(new Error(code), { status, code });
-
-/* --------------------------------------------------------------- demo seed */
-/*
- * Completely fake people/orgs. Mobile numbers are 091200000xx and names carry
- * «(نمایشی)» on purpose, so nobody can mistake the inbox for real submissions.
- */
-let seedCounter = 0;
-const seedEmail = () => `demo${++seedCounter}@example.com`;
-
-const SEED_SPECS = [
-  {
-    kind: "mim-request", status: "new", daysAgo: 0, hoursAgo: 2,
-    data: {
-      orgType: "school", orgName: "مدرسه نور هدایت (نمایشی)", city: "تهران", participants: 120,
-      fullName: "سارا محمدی (نمایشی)", role: "مدیر پرورشی", mobile: demoMobile(1), email: seedEmail(),
-      eventDate: ymdAhead(14), startTime: "09:00", format: "in_person",
-      venue: "تهران، خیابان نمونه، مدرسه نور هدایت", message: "برگزاری رویداد رسانه‌ای برای دانش‌آموزان (درخواست نمایشی).",
-      consent: true, page: "/mim-request.html",
-    },
-  },
-  {
-    kind: "mim-request", status: "reviewing", daysAgo: 2, hoursAgo: 3,
-    data: {
-      orgType: "mosque", orgName: "مسجد امام حسن (نمایشی)", city: "قم", participants: 85,
-      fullName: "علی رضایی (نمایشی)", role: "مدیر فرهنگی", mobile: demoMobile(2), email: seedEmail(),
-      eventDate: ymdAhead(21), startTime: "17:00", format: "online",
-      message: "رویداد برخط برای نوجوانان مجموعه (درخواست نمایشی).", consent: true, page: "/mim-request.html",
-    },
-  },
-  {
-    kind: "mim-request", status: "follow_up", daysAgo: 4, hoursAgo: 1,
-    data: {
-      orgType: "office", orgName: "اداره فرهنگ نمونه (نمایشی)", city: "اصفهان", participants: 45,
-      fullName: "مهدی کریمی (نمایشی)", role: "کارشناس فرهنگی", mobile: demoMobile(3), email: seedEmail(),
-      eventDate: ymdAhead(18), startTime: "10:30", format: "in_person",
-      venue: "اصفهان، خیابان نمونه، سالن اجتماعات اداره", message: "نیاز به هماهنگی زمان‌بندی (درخواست نمایشی).",
-      consent: true, page: "/mim-request.html",
-    },
-  },
-  {
-    kind: "mim-request", status: "approved", daysAgo: 6, hoursAgo: 4,
-    data: {
-      orgType: "company", orgName: "شرکت نمونه رسانه (نمایشی)", city: "شیراز", participants: 210,
-      fullName: "نیما صدر (نمایشی)", role: "مدیر روابط عمومی", mobile: demoMobile(4), email: seedEmail(),
-      eventDate: ymdAhead(10), startTime: "14:00", format: "online",
-      message: "نشست برخط آموزشی برای کارکنان (درخواست نمایشی).", consent: true, page: "/mim-request.html",
-    },
-  },
-  {
-    kind: "mim-request", status: "completed", daysAgo: 10, hoursAgo: 2,
-    data: {
-      orgType: "school", orgName: "دبیرستان آوا (نمایشی)", city: "مشهد", participants: 64,
-      fullName: "زهرا احمدی (نمایشی)", role: "معاون پرورشی", mobile: demoMobile(5), email: seedEmail(),
-      eventDate: ymdAhead(-3), startTime: "08:30", format: "in_person",
-      venue: "مشهد، خیابان نمونه، دبیرستان آوا", message: "رویداد انجام شده است (رکورد نمایشی).",
-      consent: true, page: "/mim-request.html",
-    },
-  },
-  {
-    kind: "mim-request", status: "rejected", daysAgo: 8, hoursAgo: 5,
-    data: {
-      orgType: "other", orgName: "مجموعه فرهنگی نمونه (نمایشی)", city: "کرمان", participants: 28,
-      fullName: "حامد موسوی (نمایشی)", role: "مسئول برنامه‌ها", mobile: demoMobile(6), email: seedEmail(),
-      eventDate: ymdAhead(9), startTime: "16:00", format: "in_person",
-      venue: "کرمان، خیابان نمونه، سالن مجموعه فرهنگی", message: "اطلاعات تماس ناقص بود (رکورد نمایشی).",
-      consent: true, page: "/mim-request.html",
-    },
-  },
-  {
-    kind: "mim-request", status: "new", daysAgo: 1, hoursAgo: 6,
-    data: {
-      orgType: "mosque", orgName: "هیئت فرهنگی نمونه (نمایشی)", city: "یزد", participants: 37,
-      fullName: "رضا نادری (نمایشی)", role: "مسئول نوجوانان", mobile: demoMobile(7), email: seedEmail(),
-      eventDate: ymdAhead(16), startTime: "18:00", format: "in_person",
-      venue: "یزد، خیابان نمونه، مسجد مجموعه", message: "درخواست جدید برای بررسی در دمو.",
-      consent: true, page: "/mim-request.html",
-    },
-  },
-  {
-    kind: "workshop-signup", status: "reviewing", daysAgo: 12, hoursAgo: 2, eventGapHours: 30,
-    chain: [
-      { to: "reviewing" },
-      { to: "approved" },
-      { to: "completed" },
-      { to: "reviewing", action: "reopened", note: "بازگشایی نمایشی برای بررسی دوباره در پنل دمو." },
-    ],
-    data: {
-      workshop: "کارگاه تولید محتوای موبایل (نمایشی)", fullName: "مریم کریمی (نمایشی)",
-      mobile: demoMobile(8), email: seedEmail(), message: "ثبت‌نام نمایشی پس از بازگشایی.",
-      consent: true, page: "/workshops.html",
-    },
-  },
-  {
-    kind: "workshop-signup", status: "new", daysAgo: 0, hoursAgo: 1,
-    data: {
-      workshop: "دوره تدوین و موبایل‌گرافی (نمایشی)", fullName: "امیر حسینی (نمایشی)",
-      mobile: demoMobile(9), email: seedEmail(), message: "درخواست جدید نمایشی.", consent: true, page: "/workshops.html",
-    },
-  },
-  {
-    kind: "workshop-signup", status: "approved", daysAgo: 5, hoursAgo: 3,
-    data: {
-      workshop: "کارگاه گرافیک و هوش مصنوعی (نمایشی)", fullName: "فاطمه نجفی (نمایشی)",
-      mobile: demoMobile(10), email: seedEmail(), message: "ثبت‌نام تأیید شده در دمو.", consent: true, page: "/workshops.html",
-    },
-  },
-  {
-    kind: "workshop-signup", status: "follow_up", daysAgo: 3, hoursAgo: 2,
-    data: {
-      workshop: "دوره روایت‌گری و عملیات رسانه (نمایشی)", fullName: "یاسر قاسمی (نمایشی)",
-      mobile: demoMobile(11), email: seedEmail(), message: "برای تکمیل ثبت‌نام نیاز به پیگیری دارد.",
-      consent: true, page: "/workshops.html",
-    },
-  },
-  {
-    kind: "workshop-signup", status: "completed", daysAgo: 9, hoursAgo: 4,
-    data: {
-      workshop: "کارگاه عکاسی موبایل (نمایشی)", fullName: "الهام رستمی (نمایشی)",
-      mobile: demoMobile(12), email: seedEmail(), message: "دوره نمایشی تکمیل شده است.", consent: true, page: "/workshops.html",
-    },
-  },
-  {
-    kind: "faeraneh-join", status: "new", daysAgo: 1, hoursAgo: 4,
-    data: {
-      fullName: "کاوه شریفی (نمایشی)", mobile: demoMobile(13), email: seedEmail(),
-      message: "علاقه‌مند به همکاری نمایشی در تیم تولید محتوا.", consent: true, page: "/faeraneh.html",
-    },
-  },
-  {
-    kind: "faeraneh-join", status: "approved", daysAgo: 7, hoursAgo: 2,
-    data: {
-      fullName: "نگار عزیزی (نمایشی)", mobile: demoMobile(14), email: seedEmail(),
-      message: "عضویت نمایشی تأیید شده است.", consent: true, page: "/faeraneh.html",
-    },
-  },
-  {
-    kind: "faeraneh-join", status: "reviewing", daysAgo: 2, hoursAgo: 5,
-    data: {
-      fullName: "سینا مرادی (نمایشی)", mobile: demoMobile(15), email: seedEmail(),
-      message: "درخواست همکاری در حال بررسی (نمایشی).", consent: true, page: "/faeraneh.html",
-    },
-  },
-  {
-    kind: "newsletter", status: "new", daysAgo: 0, hoursAgo: 4,
-    data: { mobile: demoMobile(16), consent: true, page: "/index.html" },
-  },
-  {
-    kind: "newsletter", status: "reviewing", daysAgo: 3, hoursAgo: 1,
-    data: { mobile: demoMobile(17), consent: true, page: "/magazine.html" },
-  },
-  {
-    kind: "library-order", status: "new", daysAgo: 1, hoursAgo: 7,
-    data: {
-      item: "کتاب انسان‌رسانه (نمایشی)", fullName: "پارسا جلالی (نمایشی)", mobile: demoMobile(18),
-      email: seedEmail(), message: "سفارش نمایشی کتاب.", consent: true, page: "/magazine.html",
-    },
-  },
-  {
-    kind: "library-order", status: "follow_up", daysAgo: 4, hoursAgo: 3,
-    data: {
-      item: "مجموعه نشریات فصلی (نمایشی)", fullName: "آیدا صادقی (نمایشی)", mobile: demoMobile(19),
-      email: seedEmail(), message: "برای ارسال نیاز به پیگیری دارد (نمایشی).", consent: true, page: "/magazine.html",
-    },
-  },
-  {
-    kind: "workshop-signup", status: "rejected", daysAgo: 6, hoursAgo: 2,
-    data: {
-      workshop: "کارگاه خبرنگاری موبایل (نمایشی)", fullName: "رضوانه کاظمی (نمایشی)",
-      mobile: demoMobile(20), email: seedEmail(), message: "ثبت‌نام نمایشی رد شده است.", consent: true, page: "/workshops.html",
-    },
-  },
-];
-
-function chainFor(status) {
-  switch (status) {
-    case "new": return [];
-    case "reviewing": return ["reviewing"];
-    case "follow_up": return ["reviewing", "follow_up"];
-    case "approved": return ["reviewing", "approved"];
-    case "rejected": return ["reviewing", "rejected"];
-    case "completed": return ["reviewing", "approved", "completed"];
-    default: return [];
-  }
-}
-
-function defaultNote(to) {
-  switch (to) {
-    case "follow_up": return "نیاز به تماس و تکمیل اطلاعات (داده ساختگی دمو).";
-    case "rejected": return "اطلاعات کافی نبود؛ در نسخه نمایشی رد شده است.";
-    case "approved": return "تأیید شده در نسخه نمایشی.";
-    case "completed": return "گویا رویداد نمایشی انجام شده است.";
-    case "reviewing": return "شروع بررسی در دمو.";
-    default: return "ثبت نمایشی در تاریخچه.";
-  }
-}
-
-function buildSeed() {
-  const requests = [];
-  const events = [];
-  const audit = [];
-
-  SEED_SPECS.forEach((spec, index) => {
-    const reference = `RS-DEMO-${String(index + 1).padStart(4, "0")}`;
-    const receivedAt = isoAgo((spec.daysAgo || 0) * DAY + (spec.hoursAgo || 0) * HOUR);
-    const record = {
-      reference,
-      kind: spec.kind,
-      receivedAt,
-      ip: null,
-      userAgent: "demo-preview",
-      page: spec.data.page ?? "",
-      data: { ...spec.data },
-    };
-    if (spec.kind === "mim-request") {
-      record.estimate = estimateEvent({
-        orgType: record.data.orgType,
-        format: record.data.format,
-        participants: record.data.participants,
-      });
-    }
-    requests.push(record);
-
-    const chain = spec.chain ?? chainFor(spec.status);
-    let from = "new";
-    let cursor = Date.parse(receivedAt);
-    chain.forEach((step, stepIndex) => {
-      const to = typeof step === "string" ? step : step.to;
-      const action = step?.action ?? (isTerminal(from) && to === REOPEN_TARGET ? "reopened" : "transition");
-      cursor += (spec.eventGapHours ?? 6) * HOUR;
-      const at = new Date(cursor).toISOString();
-      const note = typeof step === "object" && step.note ? step.note : defaultNote(to);
-      const event = {
-        reference,
-        action,
-        status: to,
-        from,
-        note,
-        actor: ADMIN_ACTOR,
-        ip: null,
-        at,
-        txid: `seed-${reference}-${stepIndex + 1}`,
-      };
-      events.push(event);
-      audit.push({
-        at,
-        action: action === "reopened" ? "status_reopened" : "status_changed",
-        actor: ADMIN_ACTOR,
-        reference,
-        ip: null,
-        detail: { from, to, note },
-        txid: event.txid,
-      });
-      from = to;
+function readBody(req, maxBytes = 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) { reject(Object.assign(new Error("body too large"), { status: 413 })); req.destroy(); return; }
+      chunks.push(chunk);
     });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
   });
-
-  audit.push(
-    { at: isoAgo(26 * HOUR), action: "login", actor: ADMIN_ACTOR, reference: null, ip: null, detail: null },
-    { at: isoAgo(2 * HOUR), action: "login", actor: ADMIN_ACTOR, reference: null, ip: null, detail: null },
-    { at: isoAgo(25 * 60_000), action: "logout", actor: ADMIN_ACTOR, reference: null, ip: null, detail: null },
-  );
-
-  return { requests, events, audit };
 }
 
-/* ------------------------------------------------------------------- store */
-
-let memoryRequests = [];
-let memoryEvents = [];
-let memoryAudit = [];
-let corruptCounts = { requests: 0, events: 0, audit: 0 };
-const knownReferences = new Set();
-
-let mutationQueue = Promise.resolve();
-function enqueueMutation(task) {
-  const result = mutationQueue.then(task, task);
-  mutationQueue = result.then(
-    () => undefined,
-    () => undefined,
-  );
-  return result;
+async function readJson(req) {
+  const raw = await readBody(req);
+  if (!raw.length) return {};
+  try { return JSON.parse(raw.toString("utf8")); }
+  catch { throw Object.assign(new Error("داده نامعتبر."), { status: 400 }); }
 }
 
-async function loadNdjson(file) {
-  let raw;
-  try {
-    raw = await readFile(file, "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") return { items: [], corrupt: 0 };
-    throw error;
+function parseCookies(req) {
+  const out = {};
+  for (const part of String(req.headers.cookie || "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
   }
-  const items = [];
-  let corrupt = 0;
-  for (const line of raw.split("\n")) {
-    if (!line.trim()) continue;
-    try {
-      const parsed = JSON.parse(line);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) items.push(parsed);
-      else corrupt += 1;
-    } catch {
-      corrupt += 1;
+  return out;
+}
+
+function cookieSecure(req) {
+  if (process.env.DEMO_COOKIE_SECURE === "1") return true;
+  if (process.env.DEMO_COOKIE_SECURE === "0") return false;
+  const proto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
+  return proto === "https" || req.socket?.encrypted === true;
+}
+
+function setSessionCookie(res, req, token) {
+  const parts = [
+    `${COOKIE_NAME}=${encodeURIComponent(token)}`, "Path=/", "HttpOnly",
+    `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`, "SameSite=Lax",
+  ];
+  if (cookieSecure(req)) parts.push("Secure");
+  res.setHeader("Set-Cookie", parts.join("; "));
+}
+function clearSessionCookie(res, req) {
+  const parts = [`${COOKIE_NAME}=`, "Path=/", "HttpOnly", "Max-Age=0", "SameSite=Lax"];
+  if (cookieSecure(req)) parts.push("Secure");
+  res.setHeader("Set-Cookie", parts.join("; "));
+}
+
+function originOk(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try { return new URL(origin).host === req.headers.host; }
+  catch { return false; }
+}
+
+/* Simple in-memory rate limiter (per IP + bucket). */
+const rateBuckets = new Map();
+function rateLimited(key, max, windowMs) {
+  const now = Date.now();
+  const arr = (rateBuckets.get(key) || []).filter((t) => now - t < windowMs);
+  arr.push(now);
+  rateBuckets.set(key, arr);
+  return arr.length > max;
+}
+function clientIp(req) {
+  return String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
+}
+
+/* --------------------------------------------------------------- passwords */
+
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const derived = scryptSync(String(password).normalize("NFKC"), salt, 32, { N: 16384, r: 8, p: 1 });
+  return `scrypt$16384$8$1$${salt.toString("hex")}$${derived.toString("hex")}`;
+}
+function verifyPassword(password, stored) {
+  try {
+    const [scheme, n, r, p, saltHex, hashHex] = String(stored || "").split("$");
+    if (scheme !== "scrypt") return false;
+    const derived = scryptSync(String(password).normalize("NFKC"), Buffer.from(saltHex, "hex"), 32, {
+      N: Number(n), r: Number(r), p: Number(p),
+    });
+    const expected = Buffer.from(hashHex, "hex");
+    return derived.length === expected.length && timingSafeEqual(derived, expected);
+  } catch { return false; }
+}
+const DUMMY_HASH = hashPassword(randomBytes(18).toString("hex"));
+
+/* --------------------------------------------------------------------- db */
+
+mkdirSync(DATA_DIR, { recursive: true });
+mkdirSync(UPLOAD_DIR, { recursive: true });
+const db = new DatabaseSync(DB_PATH);
+db.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fullName TEXT NOT NULL, email TEXT UNIQUE, mobile TEXT UNIQUE,
+    passwordHash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user','admin')),
+    status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','suspended','pending')),
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    updatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    id TEXT PRIMARY KEY,
+    userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    createdAt TEXT NOT NULL, expiresAt TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL, title TEXT NOT NULL,
+    summary TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
+    image TEXT DEFAULT '', category TEXT DEFAULT 'general',
+    location TEXT DEFAULT '', eventDate TEXT, eventTime TEXT DEFAULT '',
+    capacity INTEGER, price INTEGER DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),
+    registrationOpen INTEGER NOT NULL DEFAULT 1,
+    createdBy INTEGER REFERENCES users(id),
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    updatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS event_registrations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventId INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT 'registered' CHECK(status IN ('registered','cancelled')),
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    UNIQUE(eventId, userId)
+  );
+  CREATE TABLE IF NOT EXISTS event_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+    orgName TEXT DEFAULT '', orgType TEXT DEFAULT '', city TEXT DEFAULT '',
+    proposedDate TEXT DEFAULT '', participants INTEGER,
+    contactName TEXT DEFAULT '', contactMobile TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','needs_revision','published')),
+    adminNote TEXT DEFAULT '',
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    updatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS books (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL, title TEXT NOT NULL, author TEXT DEFAULT '',
+    summary TEXT DEFAULT '', description TEXT DEFAULT '', image TEXT DEFAULT '',
+    category TEXT DEFAULT 'general', price INTEGER DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    updatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL, title TEXT NOT NULL,
+    summary TEXT DEFAULT '', description TEXT DEFAULT '', image TEXT DEFAULT '',
+    category TEXT DEFAULT 'general', price INTEGER DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    updatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS announcements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    text TEXT NOT NULL, link TEXT DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1,
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    updatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS site_settings (
+    key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '',
+    updatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS media (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename TEXT NOT NULL, originalName TEXT NOT NULL, mimeType TEXT NOT NULL,
+    size INTEGER NOT NULL, url TEXT NOT NULL UNIQUE,
+    uploadedBy INTEGER REFERENCES users(id),
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS contact_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL DEFAULT 'generic', reference TEXT NOT NULL UNIQUE,
+    payload TEXT NOT NULL DEFAULT '{}',
+    name TEXT DEFAULT '', mobile TEXT DEFAULT '', email TEXT DEFAULT '',
+    userId INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+  CREATE TABLE IF NOT EXISTS page_views (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    path TEXT NOT NULL, ip TEXT, userAgent TEXT,
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  );
+`);
+
+/* ------------------------------------------------------------------- seed */
+
+function futureDate(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function seed() {
+  // Demo admin — password always refreshed from the env var on boot.
+  const adminHash = hashPassword(ADMIN_PASSWORD);
+  const existingAdmin = db.prepare("SELECT id FROM users WHERE email=?").get(ADMIN_EMAIL);
+  if (!existingAdmin) {
+    db.prepare("INSERT INTO users (fullName, email, mobile, passwordHash, role, status) VALUES (?,?,?,?, 'admin', 'active')")
+      .run("مدیر نمایشی میم ر", ADMIN_EMAIL, null, adminHash);
+  } else {
+    db.prepare("UPDATE users SET passwordHash=?, role='admin', status='active', fullName='مدیر نمایشی میم ر', updatedAt=strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE email=?")
+      .run(adminHash, ADMIN_EMAIL);
+  }
+
+  // Two fake demo users with unknowable passwords (display/admin-list only).
+  if (!db.prepare("SELECT id FROM users WHERE email='demo-user-1@mim-r.demo'").get()) {
+    db.prepare("INSERT INTO users (fullName, email, mobile, passwordHash, role, status) VALUES (?,?,?,?, 'user', 'active')")
+      .run("کاربر آزمایشی یک", "demo-user-1@mim-r.demo", "09990000001", hashPassword(randomBytes(24).toString("hex")));
+  }
+  if (!db.prepare("SELECT id FROM users WHERE email='demo-user-2@mim-r.demo'").get()) {
+    db.prepare("INSERT INTO users (fullName, email, mobile, passwordHash, role, status) VALUES (?,?,?,?, 'user', 'suspended')")
+      .run("کاربر آزمایشی دو", "demo-user-2@mim-r.demo", "09990000002", hashPassword(randomBytes(24).toString("hex")));
+  }
+
+  if (db.prepare("SELECT COUNT(*) c FROM events").get().c === 0) {
+    const rows = [
+      ["workshop-human-media-demo", "کارگاه انسان‌رسانه (نمایشی)", "آشنایی با مبانی جریان‌شناسی رسانه — داده آزمایشی", "دوره‌ای فشرده برای فعالان فرهنگی؛ تمام جزئیات این رویداد ساختگی است.", "workshop", "تهران — مرکز آزمایشی میم ر", futureDate(14), "۱۰:۰۰", 40, 0],
+      ["festival-mim-resaneh-demo", "جشنواره میم‌رسانه (نمایشی)", "رقابت هسته‌های رسانه‌ای در تولید اثر — داده آزمایشی", "رویداد آزمایشی برای تست ثبت‌نام و مدیریت شرکت‌کنندگان.", "festival", "تهران — مرکز آزمایشی میم ر", futureDate(30), "۰۹:۰۰", 200, 0],
+      ["workshop-mobile-video-demo", "موبایل‌گرافی و تدوین (نمایشی)", "تولید کلیپ‌های حرفه‌ای با گوشی — داده آزمایشی", "از کادربندی تا تدوین ریتمیک برای انتشار در شبکه‌های اجتماعی (نسخه نمایشی).", "workshop", "برخط — بستر آزمایشی", futureDate(7), "۱۴:۰۰", 25, 50000],
+    ];
+    for (const r of rows) {
+      db.prepare("INSERT OR IGNORE INTO events (slug,title,summary,description,category,location,eventDate,eventTime,capacity,price,status,registrationOpen) VALUES (?,?,?,?,?,?,?,?,?,?, 'published',1)").run(...r);
     }
   }
-  return { items, corrupt };
-}
 
-async function appendRecord(file, record) {
-  await mkdir(DATA_DIR, { recursive: true });
-  await appendFile(file, `${JSON.stringify(record)}\n`, "utf8");
-}
+  if (db.prepare("SELECT COUNT(*) c FROM books").get().c === 0) {
+    db.prepare("INSERT OR IGNORE INTO books (slug,title,author,summary,description,image,category,price,status) VALUES (?,?,?,?,?,?,?,?, 'published')")
+      .run("zist-resaneh-demo", "زیست رسانه‌ای (نسخه نمایشی)", "گروه نویسندگان میم ر", "مبانی زیست فعالان رسانه در فضای مجازی — داده آزمایشی.", "کتاب آزمایشی برای تست فهرست کتاب‌ها و پنل مدیریت.", "assets/images/book-zist-resanei.webp", "آموزشی", 120000);
+    db.prepare("INSERT OR IGNORE INTO books (slug,title,author,summary,description,image,category,price,status) VALUES (?,?,?,?,?,?,?,?, 'published')")
+      .run("tarbiyat-ensan-resaneh-demo", "تربیت انسان‌رسانه (نسخه نمایشی)", "نویسنده آزمایشی", "راهنمای عملی تربیت کادر رسانه‌ای — داده آزمایشی.", "دومین کتاب آزمایشی دمو.", "", "عمومی", 90000);
+  }
 
-async function initStore() {
-  await mkdir(DATA_DIR, { recursive: true });
-  const seed = buildSeed();
-  const [runtimeRequests, runtimeEvents, runtimeAudit] = await Promise.all([
-    loadNdjson(FILES.requests),
-    loadNdjson(FILES.events),
-    loadNdjson(FILES.audit),
-  ]);
-  corruptCounts = {
-    requests: runtimeRequests.corrupt,
-    events: runtimeEvents.corrupt,
-    audit: runtimeAudit.corrupt,
+  if (db.prepare("SELECT COUNT(*) c FROM products").get().c === 0) {
+    db.prepare("INSERT OR IGNORE INTO products (slug,title,summary,description,image,category,price,status) VALUES (?,?,?,?,?,?,?, 'published')")
+      .run("pack-mim-resaneh-demo", "بسته آموزشی میم‌رسانه (نمایشی)", "مجموعه ویدیوهای آموزشی دوره‌ها — داده آزمایشی.", "محصول آزمایشی برای تست فروشگاه نمایشی.", "", "آموزشی", 150000);
+    db.prepare("INSERT OR IGNORE INTO products (slug,title,summary,description,image,category,price,status) VALUES (?,?,?,?,?,?,?, 'published')")
+      .run("kit-media-demo", "کیت شروع تولید محتوا (نمایشی)", "چک‌لیست و الگوهای تولید محتوا — داده آزمایشی.", "دومین محصول آزمایشی دمو.", "", "عمومی", 60000);
+  }
+
+  if (db.prepare("SELECT COUNT(*) c FROM announcements").get().c === 0) {
+    db.prepare("INSERT INTO announcements (text, link, enabled) VALUES (?,?,1)")
+      .run("به نسخه نمایشی میم ر خوش آمدید؛ همه اطلاعات این محیط آزمایشی است.", "events.html");
+  }
+
+  const settings = {
+    contactEmail: "info@mim-r.demo",
+    instagram: "https://instagram.com/mim_r_media_demo",
+    telegram: "https://t.me/mim_r_media_demo",
+    phone: FAKE_PHONE,
+    mobile: FAKE_MOBILE,
+    address: "تهران — نشانی آزمایشی نسخه نمایشی",
   };
+  for (const [k, v] of Object.entries(settings)) {
+    db.prepare("INSERT OR IGNORE INTO site_settings (key, value) VALUES (?,?)").run(k, v);
+  }
+}
+seed();
 
-  memoryRequests = [...seed.requests];
-  for (const item of runtimeRequests.items) {
-    if (item?.reference && !memoryRequests.some((record) => record.reference === item.reference)) {
-      memoryRequests.push(item);
+/* ---------------------------------------------------------------- helpers */
+
+const nowIso = () => new Date().toISOString();
+const sha256 = (s) => createHash("sha256").update(s).digest("hex");
+
+function slugify(title) {
+  return String(title || "").trim().toLowerCase()
+    .replace(/[^\p{L}\p{N}\-]+/gu, "-")
+    .replace(/-{2,}/g, "-").replace(/^-|-$/g, "").slice(0, 70) || `item-${Date.now().toString(36)}`;
+}
+function uniqueSlug(table, base) {
+  let slug = base; let n = 2;
+  while (db.prepare(`SELECT id FROM ${table} WHERE slug=?`).get(slug)) {
+    slug = `${base}-${n++}`;
+  }
+  return slug;
+}
+function toAsciiDigits(value) {
+  return String(value ?? "")
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[,٬\s]/g, "");
+}
+function normalizeMobile(value) {
+  const digits = toAsciiDigits(value).replace(/[^\d+]/g, "").replace(/^\+98/, "0").replace(/^0098/, "0").replace(/^98(?=9\d{9}$)/, "0");
+  return /^09\d{9}$/.test(digits) ? digits : null;
+}
+function normalizeEmail(value) {
+  const email = String(value ?? "").trim().toLowerCase();
+  return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) ? email : null;
+}
+function publicUser(u) {
+  if (!u) return null;
+  return { id: u.id, fullName: u.fullName, email: u.email || null, mobile: u.mobile || null, role: u.role, status: u.status, createdAt: u.createdAt, updatedAt: u.updatedAt };
+}
+function eventRow(e, viewer) {
+  if (!e) return null;
+  const regCount = db.prepare("SELECT COUNT(*) c FROM event_registrations WHERE eventId=? AND status='registered'").get(e.id).c;
+  let myRegistration = null;
+  if (viewer) {
+    const r = db.prepare("SELECT status, createdAt FROM event_registrations WHERE eventId=? AND userId=?").get(e.id, viewer.id);
+    myRegistration = r ? { status: r.status, createdAt: r.createdAt } : null;
+  }
+  return { ...e, registeredCount: regCount, myRegistration };
+}
+function paginate(url) {
+  const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit") || 20) || 20));
+  const offset = Math.max(0, Number(url.searchParams.get("offset") || 0) || 0);
+  return { limit, offset };
+}
+
+function getSessionUser(req) {
+  const token = parseCookies(req)[COOKIE_NAME];
+  if (!token) return null;
+  const row = db.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id=s.userId WHERE s.id=? AND s.expiresAt > ?")
+    .get(sha256(token), nowIso());
+  if (!row || row.status !== "active") return null;
+  return row;
+}
+function createSession(res, req, user) {
+  const token = randomBytes(32).toString("base64url");
+  db.prepare("DELETE FROM sessions WHERE expiresAt <= ?").run(nowIso());
+  db.prepare("INSERT INTO sessions (id, userId, createdAt, expiresAt) VALUES (?,?,?,?)")
+    .run(sha256(token), user.id, nowIso(), new Date(Date.now() + SESSION_TTL_MS).toISOString());
+  setSessionCookie(res, req, token);
+}
+function requireUser(req, res) {
+  const user = getSessionUser(req);
+  if (!user) { sendError(res, 401, "برای این عملیات وارد شوید."); return null; }
+  return user;
+}
+function requireAdmin(req, res) {
+  const user = getSessionUser(req);
+  if (!user) { sendError(res, 401, "دسترسی غیرمجاز."); return null; }
+  if (user.role !== "admin") { sendError(res, 403, "دسترسی مدیر لازم است."); return null; }
+  return user;
+}
+
+/* -------------------------------------------------------- content handlers */
+
+const CONTENT_TABLES = {
+  events: {
+    fields: ["title", "slug", "summary", "description", "image", "category", "location", "eventDate", "eventTime", "capacity", "price", "status", "registrationOpen"],
+    detailKey: "event",
+  },
+  books: {
+    fields: ["title", "slug", "author", "summary", "description", "image", "category", "price", "status"],
+    detailKey: "item",
+  },
+  products: {
+    fields: ["title", "slug", "summary", "description", "image", "category", "price", "status"],
+    detailKey: "item",
+  },
+};
+const STATUSES = ["draft", "published", "archived"];
+
+function sanitizeContentInput(table, body, { partial = false, existing = null } = {}) {
+  const cfg = CONTENT_TABLES[table];
+  const out = {};
+  const has = (k) => Object.prototype.hasOwnProperty.call(body, k) && body[k] !== undefined;
+  for (const field of cfg.fields) {
+    if (!has(field)) continue;
+    const raw = body[field];
+    if (field === "title") {
+      const v = String(raw ?? "").trim().slice(0, 200);
+      if (!partial && !v) return { error: "عنوان الزامی است." };
+      if (v) out.title = v;
+      continue;
     }
-  }
-  for (const record of memoryRequests) if (record.reference) knownReferences.add(record.reference);
-
-  const eventIds = new Set(seed.events.map((event) => event.txid));
-  memoryEvents = [...seed.events];
-  for (const event of runtimeEvents.items) {
-    const id = event?.txid ?? `${event?.reference}:${event?.at}:${event?.status}`;
-    if (!eventIds.has(id)) {
-      memoryEvents.push(event);
-      eventIds.add(id);
+    if (field === "slug") {
+      const v = slugify(String(raw ?? "").trim());
+      if (String(raw ?? "").trim()) out.slug = v;
+      continue;
     }
+    if (field === "status") {
+      const v = String(raw ?? "draft").trim();
+      if (!STATUSES.includes(v)) return { error: "وضعیت نامعتبر است." };
+      out.status = v;
+      continue;
+    }
+    if (field === "category") {
+      const v = String(raw ?? "").trim().slice(0, 80);
+      if (v) out.category = v;
+      else if (!partial) out.category = "general";
+      continue; // empty on PATCH keeps the stored category
+    }
+    if (field === "image") {
+      const v = String(raw ?? "").trim().slice(0, 500);
+      if (v && !v.startsWith("/uploads/") && !/^https?:\/\//i.test(v) && !v.startsWith("assets/")) {
+        return { error: "تصویر باید مسیر داخلی دمو یا نشانی http(s) باشد." };
+      }
+      out.image = v;
+      continue;
+    }
+    if (field === "capacity" || field === "price") {
+      if (raw === "" || raw === null) { out[field] = field === "capacity" ? null : 0; continue; }
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0) return { error: "مقدار عددی نامعتبر است." };
+      out[field] = Math.round(n);
+      continue;
+    }
+    if (field === "registrationOpen") { out.registrationOpen = raw === false || raw === 0 || raw === "0" ? 0 : 1; continue; }
+    if (field === "eventDate") {
+      const v = String(raw ?? "").trim();
+      out.eventDate = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : (v ? v.slice(0, 32) : null);
+      continue;
+    }
+    out[field] = String(raw ?? "").slice(0, 5000);
   }
-
-  memoryAudit = [...seed.audit, ...runtimeAudit.items];
-}
-
-function statusIndex() {
-  const index = new Map();
-  for (const event of [...memoryEvents].sort((a, b) => String(a.at ?? "").localeCompare(String(b.at ?? "")))) {
-    if (event?.reference && STATUS_KEYS.includes(event.status)) index.set(event.reference, event);
+  if (!partial && !out.title) return { error: "عنوان الزامی است." };
+  if (!partial) {
+    const base = out.slug || slugify(out.title);
+    out.slug = uniqueSlug(table, base);
+    if (out.status === undefined) out.status = "draft";
+    if (out.category === undefined) out.category = "general";
+  } else if (out.slug && existing && out.slug !== existing.slug) {
+    out.slug = uniqueSlug(table, out.slug);
+    // keep the row itself out of the collision check source — uniqueSlug counts other rows only via slug equality; row being edited holds old slug, fine.
   }
-  return index;
+  return { values: out };
 }
 
-function withStatus(record, index = statusIndex()) {
-  const event = index.get(record.reference);
-  const status = event?.status ?? "new";
-  return {
-    ...record,
-    status,
-    statusLabel: STATUSES[status],
-    statusChangedAt: event?.at ?? null,
-  };
+function listPublic(table, url, viewer) {
+  const { limit, offset } = paginate(url);
+  const status = url.searchParams.get("status") || "published";
+  const q = url.searchParams.get("q") || "";
+  const category = url.searchParams.get("category") || "";
+  const conds = []; const params = [];
+  if (status !== "all") { conds.push("status=?"); params.push(status); }
+  if (category) { conds.push("category=?"); params.push(category); }
+  if (q) { conds.push("(title LIKE ? OR summary LIKE ?)"); params.push(`%${q}%`, `%${q}%`); }
+  const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+  const rows = db.prepare(`SELECT * FROM ${table} ${where} ORDER BY createdAt DESC LIMIT ? OFFSET ?`).all(...params, limit, offset);
+  const total = db.prepare(`SELECT COUNT(*) c FROM ${table} ${where}`).get(...params).c;
+  const items = table === "events" ? rows.map((r) => eventRow(r, viewer)) : rows;
+  return { items, total };
 }
 
-const withPolicy = (record) => ({
-  ...record,
-  allowedTransitions: allowedTransitions(record.status),
-  terminal: isTerminal(record.status),
-});
-
-function getStoredRequest(reference) {
-  const record = memoryRequests.find((item) => item.reference === reference);
-  if (!record) return null;
-  const history = memoryEvents
-    .filter((event) => event.reference === reference)
-    .sort((a, b) => String(a.at ?? "").localeCompare(String(b.at ?? "")));
-  return { record: withStatus(record), history };
-}
-
-function stats() {
-  const index = statusIndex();
-  const byStatus = Object.fromEntries(STATUS_KEYS.map((key) => [key, 0]));
-  for (const record of memoryRequests) byStatus[withStatus(record, index).status] += 1;
-  return { requests: memoryRequests.length, events: memoryEvents.length, auditEntries: memoryAudit.length, byStatus };
-}
-
-function haystack(record) {
-  return [
-    record.reference,
-    record.data?.orgName,
-    record.data?.city,
-    record.data?.fullName,
-    record.data?.role,
-    record.data?.workshop,
-    record.data?.item,
-    record.data?.mobile,
-    record.data?.orgType,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-}
-
-function listRequests({ status, kind, q, from, to, page = 1, pageSize = 20 } = {}) {
-  const index = statusIndex();
-  const enriched = memoryRequests.map((record) => withStatus(record, index));
-  const counts = { all: enriched.length, ...Object.fromEntries(STATUS_KEYS.map((key) => [key, 0])) };
-  for (const item of enriched) counts[item.status] += 1;
-
-  const search = String(q ?? "").trim().toLowerCase();
-  const searchDigits = digits(search);
-  const filtered = enriched.filter((item) => {
-    if (status && item.status !== status) return false;
-    if (kind && item.kind !== kind) return false;
-    if (from && String(item.receivedAt).slice(0, 10) < from) return false;
-    if (to && String(item.receivedAt).slice(0, 10) > to) return false;
-    if (!search) return true;
-    const hay = haystack(item);
-    if (hay.includes(search)) return true;
-    if (searchDigits.length >= 3 && digits(hay).includes(searchDigits)) return true;
-    return false;
-  });
-
-  filtered.sort(
-    (a, b) =>
-      String(b.receivedAt).localeCompare(String(a.receivedAt)) ||
-      String(b.reference).localeCompare(String(a.reference)),
-  );
-
-  const size = Math.min(100, Math.max(1, Number(pageSize) || 20));
-  const current = Math.max(1, Number(page) || 1);
-  const start = (current - 1) * size;
-  return {
-    items: filtered.slice(start, start + size),
-    total: filtered.length,
-    page: current,
-    pageSize: size,
-    pages: Math.max(1, Math.ceil(filtered.length / size)),
-    counts,
-    corrupt: { requests: corruptCounts.requests, events: corruptCounts.events },
-  };
-}
-
-function createReference() {
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    const time = Date.now().toString(36).toUpperCase().slice(-5);
-    const random = randomBytes(3).toString("hex").toUpperCase();
-    const candidate = `RS-${time}-${random}`;
-    if (!knownReferences.has(candidate)) return candidate;
-  }
-  throw new Error("could not generate a unique reference");
-}
-
-async function appendAudit(entry) {
-  await appendRecord(FILES.audit, entry);
-  memoryAudit.push(entry);
-}
-
-async function applyStatusChange({ reference, status, note = "", actor, reopen = false, expectedStatus = null }) {
-  if (!STATUS_KEYS.includes(status)) throw storeError(422, "INVALID_STATUS");
-  if (!String(actor ?? "").trim()) throw storeError(401, "MISSING_ACTOR");
-
-  const cleanNote = String(note ?? "").trim().slice(0, 500);
-  if ((NOTE_REQUIRED.has(status) || reopen) && !cleanNote) throw storeError(422, "NOTE_REQUIRED");
-  if (cleanNote && cleanNote.length < MIN_NOTE_LENGTH) throw storeError(422, "NOTE_TOO_SHORT");
-
-  const current = getStoredRequest(reference);
-  if (!current) throw storeError(404, "NOT_FOUND");
-
-  const from = current.record.status;
-  if (expectedStatus && expectedStatus !== from) throw storeError(409, "STALE");
-  if (from === status) throw storeError(409, "UNCHANGED");
-
-  let action = "transition";
-  if (isTerminal(from)) {
-    if (!reopen) throw storeError(409, "TERMINAL");
-    if (status !== REOPEN_TARGET) throw storeError(422, "INVALID_REOPEN_TARGET");
-    action = "reopened";
-  } else if (!allowedTransitions(from).includes(status)) {
-    throw storeError(422, "INVALID_TRANSITION");
-  }
-
-  const txid = randomBytes(8).toString("hex");
-  const at = new Date().toISOString();
-  const event = { reference, action, status, from, note: cleanNote, actor, ip: null, at, txid };
-  try {
-    await appendRecord(FILES.events, event);
-  } catch {
-    throw storeError(503, "STORE_WRITE_FAILED");
-  }
-  memoryEvents.push(event);
-
-  const auditEntry = {
-    at,
-    action: action === "reopened" ? "status_reopened" : "status_changed",
-    actor,
-    reference,
-    ip: null,
-    detail: { from, to: status, note: cleanNote || null },
-    txid,
-  };
-  let auditPending = false;
-  try {
-    await appendRecord(FILES.audit, auditEntry);
-    memoryAudit.push(auditEntry);
-  } catch {
-    auditPending = true;
-  }
-
-  const detail = getStoredRequest(reference);
-  return {
-    event,
-    record: withPolicy(detail?.record ?? { ...current.record, status, statusLabel: STATUSES[status], statusChangedAt: at }),
-    history: detail?.history ?? [...current.history, event],
-    auditPending,
-  };
-}
-
-/* ---------------------------------------------------------------- sessions */
-
-const sessions = new Map();
-
-function createSession() {
-  const sid = randomBytes(24).toString("hex");
-  const csrf = randomBytes(24).toString("hex");
-  const session = {
-    sid,
-    csrf,
-    actor: ADMIN_ACTOR,
-    expiresAt: Date.now() + SESSION_TTL_SECONDS * 1000,
-  };
-  sessions.set(sid, session);
-  return session;
-}
-
-function readSession(request) {
-  const sid = parseCookies(request)[COOKIE_NAME];
-  if (!sid) return null;
-  const session = sessions.get(sid);
-  if (!session) return null;
-  if (session.expiresAt < Date.now()) {
-    sessions.delete(sid);
-    return null;
-  }
-  return session;
-}
-
-function authenticate(request) {
-  const session = readSession(request);
-  if (session) return { kind: "session", session, actor: session.actor };
-
-  const header = String(request.headers.authorization ?? "");
-  if (header.startsWith("Bearer ") && API_TOKEN) {
-    const token = header.slice(7).trim();
-    if (token && safeEqual(token, API_TOKEN)) return { kind: "token", session: null, actor: "api-token" };
-  }
+function findBySlugOrId(table, key) {
+  const bySlug = db.prepare(`SELECT * FROM ${table} WHERE slug=?`).get(key);
+  if (bySlug) return bySlug;
+  if (/^\d+$/.test(key)) return db.prepare(`SELECT * FROM ${table} WHERE id=?`).get(Number(key)) || null;
   return null;
 }
 
-const csrfMatches = (session, supplied) => Boolean(session?.csrf && supplied && safeEqual(supplied, session.csrf));
-
-/* -------------------------------------------------------------------- APIs */
-
-async function handleCreateRequest(request, response) {
-  if (request.method !== "POST") return sendMethodNotAllowed(response, "POST");
-  if (!/^application\/json\b/i.test(String(request.headers["content-type"] ?? ""))) {
-    return sendError(response, 415, "قالب درخواست باید JSON باشد.");
-  }
-  if (!originAllowed(request)) return sendError(response, 403, "منبع درخواست مجاز نیست.");
-
-  const ip = clientIp(request);
-  const limit = submitLimiter.consume(ip);
-  if (!limit.allowed) {
-    return sendError(response, 429, "تعداد درخواست‌ها بیش از حد مجاز است.", {
-      "Retry-After": String(limit.retryAfterSeconds),
-    });
-  }
-
-  let payload;
-  try {
-    payload = await readJsonBody(request);
-  } catch (error) {
-    return sendError(response, error.status ?? 400, "داده ارسالی معتبر نیست.");
-  }
-
-  const result = validateSubmission(payload);
-  if (result.error) {
-    return sendJson(response, result.status ?? 400, {
-      ok: false,
-      error: result.error,
-      ...(result.fields ? { fields: result.fields } : {}),
-    });
-  }
-
-  try {
-    const stored = await enqueueMutation(async () => {
-      const record = {
-        reference: createReference(),
-        kind: result.kind,
-        receivedAt: new Date().toISOString(),
-        ip: null,
-        userAgent: "demo-preview",
-        page: result.record.page ?? "",
-        data: {
-          ...result.record,
-          mobile: result.record.mobile ? digits(result.record.mobile) : undefined,
-        },
-      };
-      if (result.kind === "mim-request") {
-        record.estimate = estimateEvent({
-          orgType: result.record.orgType,
-          format: result.record.format,
-          participants: result.record.participants,
-        });
-      }
-      await appendRecord(FILES.requests, record);
-      memoryRequests.push(record);
-      knownReferences.add(record.reference);
-      return record;
-    });
-    log("request_created", { kind: stored.kind, reference: stored.reference });
-    return sendJson(response, 201, { ok: true, reference: stored.reference });
-  } catch (error) {
-    log("error", { message: error.message, where: "store_submission" });
-    return sendError(response, 503, "ثبت درخواست در حال حاضر ممکن نیست؛ لطفاً دوباره تلاش کنید.");
-  }
+function adminList(table, url) {
+  const { limit, offset } = paginate(url);
+  const q = url.searchParams.get("q") || "";
+  const status = url.searchParams.get("status") || "";
+  const conds = []; const params = [];
+  if (status) { conds.push("status=?"); params.push(status); }
+  if (q) { conds.push("(title LIKE ? OR slug LIKE ?)"); const like = `%${q}%`; params.push(like, like); }
+  const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+  const rows = db.prepare(`SELECT * FROM ${table} ${where} ORDER BY updatedAt DESC LIMIT ? OFFSET ?`).all(...params, limit, offset);
+  const total = db.prepare(`SELECT COUNT(*) c FROM ${table} ${where}`).get(...params).c;
+  const items = table === "events" ? rows.map((r) => eventRow(r, null)) : rows;
+  return { items, total };
 }
 
-function handleLegacyList(request, response, url) {
-  if (request.method !== "GET") return sendMethodNotAllowed(response, "GET");
-  const header = String(request.headers.authorization ?? "");
-  const bearer = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!bearer || !safeEqual(bearer, API_TOKEN)) return sendError(response, 401, "دسترسی غیرمجاز.");
+function handleContentCrud(table, req, res, url, pathname, method, idPart) {
+  const cfg = CONTENT_TABLES[table];
+  const admin = requireAdmin(req, res);
+  if (!admin) return true;
 
-  const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit") ?? 50)));
-  const index = statusIndex();
-  const slice = [...memoryRequests]
-    .slice(-limit)
-    .reverse()
-    .map((record) => withStatus(record, index));
-  return sendJson(response, 200, { ok: true, count: slice.length, corrupt: corruptCounts.requests, items: slice });
+  if (!idPart && method === "GET") {
+    return sendJson(res, 200, { ok: true, ...adminList(table, url) }), true;
+  }
+  if (!idPart && method === "POST") {
+    readJson(req).then((body) => {
+      const { values, error } = sanitizeContentInput(table, body || {});
+      if (error) return sendError(res, 422, error);
+      const keys = Object.keys(values);
+      db.prepare(`INSERT INTO ${table} (${keys.join(", ")}) VALUES (${keys.map(() => "?").join(", ")})`).run(...keys.map((k) => values[k]));
+      const row = db.prepare(`SELECT * FROM ${table} WHERE slug=?`).get(values.slug);
+      return sendJson(res, 201, { ok: true, id: row.id, [cfg.detailKey]: row, item: row, event: row });
+    }).catch((e) => sendError(res, e.status || 400, e.message));
+    return true;
+  }
+  if (idPart && (method === "PATCH" || method === "PUT")) {
+    const id = Number(idPart);
+    const existing = db.prepare(`SELECT * FROM ${table} WHERE id=?`).get(id);
+    if (!existing) { sendError(res, 404, "یافت نشد."); return true; }
+    readJson(req).then((body) => {
+      const { values, error } = sanitizeContentInput(table, body || {}, { partial: true, existing });
+      if (error) return sendError(res, 422, error);
+      const keys = Object.keys(values);
+      if (keys.length) {
+        db.prepare(`UPDATE ${table} SET ${keys.map((k) => `${k}=?`).join(", ")}, updatedAt=? WHERE id=?`)
+          .run(...keys.map((k) => values[k]), nowIso(), id);
+      }
+      const row = db.prepare(`SELECT * FROM ${table} WHERE id=?`).get(id);
+      return sendJson(res, 200, { ok: true, [cfg.detailKey]: row, item: row, event: row });
+    }).catch((e) => sendError(res, e.status || 400, e.message));
+    return true;
+  }
+  if (idPart && method === "DELETE") {
+    db.prepare(`DELETE FROM ${table} WHERE id=?`).run(Number(idPart));
+    sendJson(res, 200, { ok: true });
+    return true;
+  }
+  sendError(res, 405, "Method Not Allowed");
+  return true;
 }
 
-async function handleAdmin(request, response, url) {
-  const { pathname, searchParams } = url;
+/* ------------------------------------------------------------------- auth */
 
-  if (pathname === "/api/admin/session") {
-    if (request.method === "POST") {
-      const ip = clientIp(request);
-      const limit = loginLimiter.consume(ip);
-      if (!limit.allowed) {
-        return sendError(response, 429, "تلاش‌های ورود بیش از حد مجاز است. لطفاً چند دقیقه بعد دوباره تلاش کنید.", {
-          "Retry-After": String(limit.retryAfterSeconds),
-        });
-      }
-      if (!originAllowed(request)) return sendError(response, 403, "منبع درخواست مجاز نیست.");
-
-      let payload;
-      try {
-        payload = await readJsonBody(request, 4096);
-      } catch (error) {
-        return sendError(response, error.status ?? 400, "داده ارسالی معتبر نیست.");
-      }
-
-      if (!safeEqual(text(payload?.password, 200), ADMIN_PASSWORD)) {
-        await appendAudit({
-          at: new Date().toISOString(),
-          action: "login_failed",
-          actor: "anonymous",
-          reference: null,
-          ip: null,
-          detail: null,
-        }).catch(() => {});
-        log("admin_login_failed", {});
-        return sendError(response, 401, "گذرواژه نادرست است.");
-      }
-
-      loginLimiter.reset(ip);
-      const session = createSession();
-      await appendAudit({
-        at: new Date().toISOString(),
-        action: "login",
-        actor: session.actor,
-        reference: null,
-        ip: null,
-        detail: null,
-      }).catch(() => {});
-      log("admin_login", { actor: session.actor });
-      response.setHeader("Set-Cookie", serializeCookie(request, COOKIE_NAME, session.sid, SESSION_TTL_SECONDS));
-      return sendJson(response, 200, {
-        ok: true,
-        csrf: session.csrf,
-        actor: session.actor,
-        expiresAt: new Date(session.expiresAt).toISOString(),
-        statuses: STATUSES,
-        policy: TRANSITIONS_FOR_UI,
-        demo: true,
-      });
+async function handleAuth(req, res, pathname, method, url) {
+  if (pathname === "/api/auth/register" && method === "POST") {
+    if (rateLimited(`reg:${clientIp(req)}`, 20, 15 * 60_000)) return sendError(res, 429, "تلاش‌های ثبت‌نام بیش از حد مجاز است؛ کمی بعد دوباره تلاش کنید.");
+    let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+    const fullName = String(body.fullName ?? "").trim();
+    const emailRaw = String(body.email ?? "").trim().toLowerCase();
+    const email = emailRaw ? normalizeEmail(emailRaw) : null;
+    const mobile = String(body.mobile ?? "").trim() ? normalizeMobile(body.mobile) : null;
+    const password = String(body.password ?? "");
+    const fields = {};
+    if (fullName.length < 2) fields.fullName = "نام و نام خانوادگی حداقل ۲ نویسه باشد.";
+    if (fullName.length > 80) fields.fullName = "نام طولانی است.";
+    if (!emailRaw && !String(body.mobile ?? "").trim()) fields.email = "ایمیل یا شماره موبایل الزامی است.";
+    else if (emailRaw && !email) fields.email = "ایمیل معتبر نیست.";
+    else if (String(body.mobile ?? "").trim() && !mobile) fields.mobile = "شماره موبایل معتبر نیست.";
+    if (password.length < 8) fields.password = "رمز عبور حداقل ۸ نویسه باشد.";
+    if (password.length > 100) fields.password = "رمز عبور طولانی است.";
+    if (body.confirmPassword !== undefined && body.confirmPassword !== null && password !== String(body.confirmPassword)) {
+      fields.confirmPassword = "تکرار رمز عبور مطابقت ندارد.";
     }
-
-    if (request.method === "GET") {
-      const auth = authenticate(request);
-      if (!auth) return sendError(response, 401, "نشست معتبر نیست.");
-      return sendOk(response, {
-        mode: auth.kind,
-        csrf: auth.session?.csrf ?? null,
-        actor: auth.actor,
-        readOnly: auth.kind === "token",
-        statuses: STATUSES,
-        policy: TRANSITIONS_FOR_UI,
-        stats: stats(),
-        demo: true,
-      });
+    if (Object.keys(fields).length) return sendJson(res, 422, { ok: false, error: "اعتبارسنجی ناموفق بود. در محیط نمایشی ایمیل/پیامک واقعی ارسال نمی‌شود.", fields });
+    if (email && db.prepare("SELECT id FROM users WHERE email=?").get(email)) {
+      return sendJson(res, 409, { ok: false, error: "این ایمیل قبلاً ثبت شده است.", fields: { email: "ایمیل تکراری است." } });
     }
-
-    if (request.method === "DELETE") {
-      const session = readSession(request);
-      if (!session) return sendError(response, 401, "نشست معتبر نیست.");
-      if (!originAllowed(request)) return sendError(response, 403, "منبع درخواست مجاز نیست.");
-      if (!csrfMatches(session, String(request.headers["x-csrf-token"] ?? ""))) {
-        return sendError(response, 403, "توکن امنیتی نشست معتبر نیست.");
-      }
-      sessions.delete(session.sid);
-      await appendAudit({
-        at: new Date().toISOString(),
-        action: "logout",
-        actor: session.actor,
-        reference: null,
-        ip: null,
-        detail: null,
-      }).catch(() => {});
-      response.setHeader("Set-Cookie", serializeCookie(request, COOKIE_NAME, "", 0));
-      return sendOk(response, { demo: true });
+    if (mobile && db.prepare("SELECT id FROM users WHERE mobile=?").get(mobile)) {
+      return sendJson(res, 409, { ok: false, error: "این شماره موبایل قبلاً ثبت شده است.", fields: { mobile: "شماره تکراری است." } });
     }
-
-    return sendMethodNotAllowed(response, "GET, POST, DELETE");
+    const r = db.prepare("INSERT INTO users (fullName, email, mobile, passwordHash, role, status) VALUES (?,?,?,?,'user','active')")
+      .run(fullName, email, mobile, hashPassword(password));
+    const user = db.prepare("SELECT * FROM users WHERE id=?").get(Number(r.lastInsertRowid));
+    createSession(res, req, user);
+    return sendJson(res, 201, { ok: true, user: publicUser(user) });
   }
 
-  const auth = authenticate(request);
-  if (!auth) return sendError(response, 401, "دسترسی غیرمجاز.");
+  if (pathname === "/api/auth/login" && method === "POST") {
+    if (rateLimited(`login:${clientIp(req)}`, 30, 15 * 60_000)) return sendError(res, 429, "تلاش‌های ورود بیش از حد مجاز است؛ کمی بعد دوباره تلاش کنید.");
+    let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+    const identifier = String(body.identifier ?? body.email ?? body.mobile ?? body.username ?? "").trim().toLowerCase();
+    const password = String(body.password ?? "");
+    if (!identifier || !password) return sendError(res, 400, "ایمیل/موبایل و رمز عبور الزامی است.");
+    const mobileNorm = normalizeMobile(identifier);
+    const user = db.prepare("SELECT * FROM users WHERE email=? OR mobile=?").get(identifier, mobileNorm || identifier);
+    const ok = verifyPassword(password, user ? user.passwordHash : DUMMY_HASH);
+    if (!user || !ok) return sendError(res, 401, "حساب کاربری یافت نشد یا رمز نادرست است.");
+    if (user.status !== "active") return sendError(res, 403, "حساب شما غیرفعال است.");
+    createSession(res, req, user);
+    return sendJson(res, 200, { ok: true, user: publicUser(user) });
+  }
 
-  if (pathname === "/api/admin/requests") {
-    if (request.method !== "GET") return sendMethodNotAllowed(response, "GET");
-    const status = searchParams.get("status") ?? "";
-    const from = searchParams.get("from") ?? "";
-    const to = searchParams.get("to") ?? "";
-    if (status && !STATUS_KEYS.includes(status)) return sendError(response, 422, "وضعیت انتخابی معتبر نیست.");
-    const result = listRequests({
-      status,
-      kind: text(searchParams.get("kind"), 40),
-      q: text(searchParams.get("q"), 120),
-      from: /^\d{4}-\d{2}-\d{2}$/.test(from) ? from : "",
-      to: /^\d{4}-\d{2}-\d{2}$/.test(to) ? to : "",
-      page: Number(searchParams.get("page") ?? 1),
-      pageSize: Number(searchParams.get("pageSize") ?? 20),
+  if (pathname === "/api/auth/logout" && method === "POST") {
+    const token = parseCookies(req)[COOKIE_NAME];
+    if (token) db.prepare("DELETE FROM sessions WHERE id=?").run(sha256(token));
+    clearSessionCookie(res, req);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (pathname === "/api/auth/me" && method === "GET") {
+    const user = getSessionUser(req);
+    return sendJson(res, 200, { ok: true, user: publicUser(user) });
+  }
+
+  if ((pathname === "/api/auth/profile" || pathname === "/api/auth/me") && (method === "PATCH" || method === "PUT")) {
+    const user = requireUser(req, res);
+    if (!user) return;
+    let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+    const sets = [];
+    const params = [];
+    if (body.fullName !== undefined) {
+      const v = String(body.fullName).trim();
+      if (v.length < 2) return sendError(res, 422, "نام کوتاه است.", { fullName: "نام کوتاه است." });
+      sets.push("fullName=?"); params.push(v.slice(0, 80));
+    }
+    if (body.email !== undefined) {
+      const v = body.email ? normalizeEmail(body.email) : null;
+      if (body.email && !v) return sendError(res, 422, "ایمیل نامعتبر.", { email: "ایمیل نامعتبر." });
+      if (v) {
+        const ex = db.prepare("SELECT id FROM users WHERE email=?").get(v);
+        if (ex && ex.id !== user.id) return sendError(res, 409, "ایمیل تکراری.", { email: "ایمیل تکراری." });
+      }
+      sets.push("email=?"); params.push(v);
+    }
+    if (body.mobile !== undefined) {
+      const v = body.mobile ? normalizeMobile(body.mobile) : null;
+      if (body.mobile && !v) return sendError(res, 422, "شماره موبایل معتبر نیست.", { mobile: "شماره موبایل معتبر نیست." });
+      if (v) {
+        const ex = db.prepare("SELECT id FROM users WHERE mobile=?").get(v);
+        if (ex && ex.id !== user.id) return sendError(res, 409, "شماره تکراری.", { mobile: "شماره تکراری." });
+      }
+      sets.push("mobile=?"); params.push(v);
+    }
+    if (body.newPassword) {
+      if (!body.currentPassword) return sendError(res, 400, "رمز فعلی لازم است.");
+      if (!verifyPassword(String(body.currentPassword), user.passwordHash)) return sendError(res, 401, "رمز فعلی نادرست است.");
+      if (String(body.newPassword).length < 8) return sendError(res, 422, "رمز جدید کوتاه است.");
+      sets.push("passwordHash=?"); params.push(hashPassword(String(body.newPassword)));
+    }
+    if (sets.length) db.prepare(`UPDATE users SET ${sets.join(", ")}, updatedAt=? WHERE id=?`).run(...params, nowIso(), user.id);
+    const updated = db.prepare("SELECT * FROM users WHERE id=?").get(user.id);
+    return sendJson(res, 200, { ok: true, user: publicUser(updated) });
+  }
+
+  if (pathname === "/api/auth/profile" && method === "GET") {
+    const user = requireUser(req, res);
+    if (!user) return;
+    return sendJson(res, 200, { ok: true, user: publicUser(user) });
+  }
+
+  if (pathname.startsWith("/api/auth/")) return sendError(res, 404, "یافت نشد.");
+  return false;
+}
+
+/* --------------------------------------------------------------- event req */
+
+function createEventRequest(userId, data) {
+  const now = nowIso();
+  const r = db.prepare(`INSERT INTO event_requests (userId,title,description,orgName,orgType,city,proposedDate,participants,contactName,contactMobile,status,createdAt,updatedAt)
+    VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?)`).run(
+    userId,
+    String(data.title ?? "").trim().slice(0, 200),
+    String(data.description ?? "").slice(0, 5000),
+    String(data.orgName ?? "").trim().slice(0, 200),
+    String(data.orgType ?? "").trim().slice(0, 80),
+    String(data.city ?? "").trim().slice(0, 120),
+    String(data.proposedDate ?? data.eventDate ?? "").trim().slice(0, 32),
+    data.participants ? Number(data.participants) || null : null,
+    String(data.contactName ?? data.fullName ?? "").trim().slice(0, 120),
+    String(data.contactMobile ?? data.mobile ?? "").trim().slice(0, 32),
+    now, now,
+  );
+  return Number(r.lastInsertRowid);
+}
+
+function publishRequestAsEvent(reqRow) {
+  const slug = uniqueSlug("events", `${slugify(reqRow.title)}-${Date.now().toString(36)}`);
+  const now = nowIso();
+  const r = db.prepare(`INSERT INTO events (slug,title,summary,description,location,eventDate,status,registrationOpen,createdAt,updatedAt)
+    VALUES (?,?,?,?,?,?,?,?,?,?)`).run(
+    slug, reqRow.title, String(reqRow.description || "").slice(0, 200), reqRow.description || "",
+    reqRow.city || "", reqRow.proposedDate || null, "published", 1, now, now,
+  );
+  return db.prepare("SELECT * FROM events WHERE id=?").get(Number(r.lastInsertRowid));
+}
+
+/* ------------------------------------------------------------------ upload */
+
+const UPLOAD_BY_EXT = {
+  ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+  ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif",
+};
+function sniffImage(buf, ext) {
+  if (buf.length < 12) return false;
+  if (ext === ".jpg" || ext === ".jpeg") return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  if (ext === ".png") return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  if (ext === ".gif") return buf.toString("ascii", 0, 4) === "GIF8";
+  if (ext === ".webp") return buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP";
+  if (ext === ".avif") return buf.toString("ascii", 4, 8) === "ftyp" && /avif|avis/.test(buf.toString("ascii", 8, 12));
+  return false;
+}
+
+function parseMultipart(buffer, boundary) {
+  const marker = Buffer.from(`--${boundary}`);
+  const parts = [];
+  let start = buffer.indexOf(marker);
+  while (start !== -1) {
+    const partStart = start + marker.length;
+    if (buffer.toString("ascii", partStart, partStart + 2) === "--") break;
+    const headerEnd = buffer.indexOf(Buffer.from("\r\n\r\n"), partStart);
+    if (headerEnd === -1) break;
+    const headers = buffer.toString("latin1", partStart, headerEnd);
+    const bodyStart = headerEnd + 4;
+    const next = buffer.indexOf(marker, bodyStart);
+    if (next === -1) break;
+    let bodyEnd = next;
+    if (buffer[bodyEnd - 2] === 0x0d && buffer[bodyEnd - 1] === 0x0a) bodyEnd -= 2;
+    parts.push({ headers, body: buffer.subarray(bodyStart, bodyEnd) });
+    start = next;
+  }
+  return parts;
+}
+
+const UPLOAD_NAME_RE = /^[a-f0-9]{16,}(?:-[a-f0-9]+)?\.(?:jpg|jpeg|png|webp|gif|avif)$/i;
+
+async function handleUpload(req, res, url, method, user) {
+  if (method === "POST") {
+    const ct = String(req.headers["content-type"] || "");
+    const match = ct.match(/boundary=(?:"([^"]+)"|([^;]+))/);
+    if (!ct.includes("multipart/form-data") || !match) return sendError(res, 400, "آپلود باید به‌صورت multipart باشد.");
+    const boundary = (match[1] || match[2]).trim();
+    let raw;
+    try { raw = await readBody(req, UPLOAD_MAX_BYTES + 1024 * 1024); }
+    catch { return sendError(res, 413, "حجم فایل بیش از حد مجاز است."); }
+    const parts = parseMultipart(raw, boundary);
+    const filePart = parts.find((p) => /name="(?:file|image)"/.test(p.headers) && /filename="/.test(p.headers));
+    if (!filePart) return sendError(res, 400, "فایل یافت نشد.");
+    const filenameMatch = filePart.headers.match(/filename="([^"]*)"/);
+    const originalName = filenameMatch ? filenameMatch[1] : "upload";
+    const ext = path.extname(originalName).toLowerCase();
+    const mimePart = filePart.headers.match(/content-type:\s*([^\r\n]+)/i);
+    const mime = mimePart ? mimePart[1].trim().toLowerCase() : "";
+    if (!UPLOAD_BY_EXT[ext]) return sendError(res, 400, "نوع فایل مجاز نیست؛ فقط تصویر JPG/PNG/WebP/GIF/AVIF.");
+    if (mime && UPLOAD_BY_EXT[ext] !== mime) return sendError(res, 400, "نوع فایل با پسوند آن مطابقت ندارد.");
+    const body = Buffer.from(filePart.body);
+    if (!body.length) return sendError(res, 400, "فایل خالی است.");
+    if (body.length > UPLOAD_MAX_BYTES) return sendError(res, 413, `حجم تصویر نباید بیشتر از ${Math.floor(UPLOAD_MAX_BYTES / 1024 / 1024)} مگابایت باشد.`);
+    if (!sniffImage(body, ext)) return sendError(res, 400, "محتوای فایل تصویر معتبر نیست.");
+    const safeName = `${randomBytes(12).toString("hex")}${ext}`;
+    writeFileSync(path.join(UPLOAD_DIR, safeName), body);
+    const urlPath = `/uploads/${safeName}`;
+    db.prepare("INSERT INTO media (filename, originalName, mimeType, size, url, uploadedBy) VALUES (?,?,?,?,?,?)")
+      .run(safeName, originalName.slice(0, 200), UPLOAD_BY_EXT[ext], body.length, urlPath, user.id);
+    return sendJson(res, 201, { ok: true, url: urlPath, name: safeName, size: body.length, mimeType: UPLOAD_BY_EXT[ext] });
+  }
+  if (method === "DELETE") {
+    const name = String(url.searchParams.get("name") || "").trim();
+    if (!UPLOAD_NAME_RE.test(name) || name.includes("/") || name.includes("\\")) {
+      return sendError(res, 400, "نام فایل نامعتبر است.");
+    }
+    const full = path.join(UPLOAD_DIR, name);
+    if (!path.resolve(full).startsWith(path.resolve(UPLOAD_DIR))) return sendError(res, 400, "نام فایل نامعتبر است.");
+    try { rmSync(full, { force: true }); } catch {}
+    db.prepare("DELETE FROM media WHERE filename=?").run(name);
+    return sendJson(res, 200, { ok: true });
+  }
+  if (method === "GET") {
+    const rows = db.prepare("SELECT * FROM media ORDER BY createdAt DESC LIMIT 200").all();
+    return sendJson(res, 200, { ok: true, items: rows });
+  }
+  return sendError(res, 405, "Method Not Allowed");
+}
+
+/* -------------------------------------------------------------- main router */
+
+async function handleApi(req, res, url) {
+  const { pathname } = url;
+  const method = req.method || "GET";
+
+  if (pathname === "/api/health") {
+    if (method !== "GET") return sendError(res, 405, "Method Not Allowed");
+    return sendJson(res, 200, {
+      ok: true, service: "mim-r-demo", environment: "demo",
+      database: "sqlite (demo data dir)", timestamp: nowIso(),
+      uptimeSeconds: Math.floor(process.uptime()),
     });
-    return sendJson(response, 200, { ok: true, statuses: STATUSES, ...result });
   }
 
-  const detailMatch = pathname.match(/^\/api\/admin\/requests\/([A-Za-z0-9-]{4,40})$/);
-  if (detailMatch) {
-    const reference = detailMatch[1].toUpperCase();
+  if (method !== "GET" && method !== "HEAD" && !originOk(req)) {
+    return sendError(res, 403, "مبدأ نامعتبر.");
+  }
 
-    if (request.method === "GET") {
-      const detail = getStoredRequest(reference);
-      if (!detail) return sendError(response, 404, "درخواستی با این کد یافت نشد.");
-      return sendJson(response, 200, {
-        ok: true,
-        statuses: STATUSES,
-        policy: TRANSITIONS_FOR_UI,
-        record: withPolicy(detail.record),
-        history: detail.history,
+  // Auth
+  if (pathname.startsWith("/api/auth/")) {
+    const handled = await handleAuth(req, res, pathname, method, url);
+    if (handled !== false) return;
+  }
+
+  // Public content lists + detail
+  const publicMatch = pathname.match(/^\/api\/(events|books|products)(?:\/([^/]+))?$/);
+  if (publicMatch && method === "GET") {
+    const table = publicMatch[1];
+    const key = publicMatch[2];
+    const viewer = getSessionUser(req);
+    if (!key) {
+      const data = listPublic(table, url, viewer);
+      return sendJson(res, 200, { ok: true, ...data });
+    }
+    const row = findBySlugOrId(table, decodeURIComponent(key));
+    if (!row) return sendError(res, 404, "یافت نشد.");
+    const isAdmin = viewer?.role === "admin";
+    if (row.status !== "published" && !isAdmin) return sendError(res, 404, "یافت نشد.");
+    if (table === "events") return sendJson(res, 200, { ok: true, event: eventRow(row, viewer) });
+    return sendJson(res, 200, { ok: true, item: row });
+  }
+
+  // Event registration
+  const regMatch = pathname.match(/^\/api\/events\/([^/]+)\/(register|unregister)$/);
+  if (regMatch && method === "POST") {
+    const user = requireUser(req, res);
+    if (!user) return;
+    const ev = findBySlugOrId("events", decodeURIComponent(regMatch[1]));
+    if (!ev || ev.status !== "published") return sendError(res, 404, "رویداد یافت نشد.");
+    if (regMatch[2] === "register") {
+      const existing = db.prepare("SELECT * FROM event_registrations WHERE eventId=? AND userId=?").get(ev.id, user.id);
+      if (existing?.status === "registered") return sendError(res, 409, "قبلاً ثبت‌نام کرده‌اید.");
+      if (ev.capacity && ev.capacity > 0) {
+        const count = db.prepare("SELECT COUNT(*) c FROM event_registrations WHERE eventId=? AND status='registered'").get(ev.id).c;
+        if (count >= ev.capacity) return sendError(res, 409, "ظرفیت رویداد تکمیل شده است.");
+      }
+      if (existing) {
+        db.prepare("UPDATE event_registrations SET status='registered' WHERE id=?").run(existing.id);
+        return sendJson(res, 200, { ok: true, message: "ثبت‌نام مجدد انجام شد." });
+      }
+      db.prepare("INSERT INTO event_registrations (eventId, userId, status) VALUES (?,?, 'registered')").run(ev.id, user.id);
+      return sendJson(res, 201, { ok: true, message: "ثبت‌نام با موفقیت انجام شد." });
+    }
+    db.prepare("UPDATE event_registrations SET status='cancelled' WHERE eventId=? AND userId=?").run(ev.id, user.id);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // My registrations / dashboard
+  if (pathname === "/api/my/registrations" && method === "GET") {
+    const user = requireUser(req, res);
+    if (!user) return;
+    const rows = db.prepare(`SELECT er.*, e.title AS eventTitle, e.slug AS eventSlug, e.eventDate AS eventDateText
+      FROM event_registrations er JOIN events e ON e.id=er.eventId
+      WHERE er.userId=? AND er.status='registered' ORDER BY er.createdAt DESC`).all(user.id)
+      .map((r) => ({ ...r, eventDate: r.eventDateText || r.eventDate }));
+    return sendJson(res, 200, { ok: true, items: rows });
+  }
+  if (pathname === "/api/my/dashboard" && method === "GET") {
+    const user = requireUser(req, res);
+    if (!user) return;
+    const regs = db.prepare(`SELECT er.*, e.title AS eventTitle, e.slug AS eventSlug, e.eventDate AS eventDateText
+      FROM event_registrations er JOIN events e ON e.id=er.eventId WHERE er.userId=? ORDER BY er.createdAt DESC`).all(user.id)
+      .map((r) => ({ ...r, eventDate: r.eventDateText || r.eventDate }));
+    const reqs = db.prepare("SELECT * FROM event_requests WHERE userId=? ORDER BY createdAt DESC").all(user.id);
+    return sendJson(res, 200, { ok: true, registrations: regs, requests: reqs, user: publicUser(user) });
+  }
+
+  // Announcements (public)
+  if (pathname === "/api/announcements" && method === "GET") {
+    const rows = db.prepare("SELECT * FROM announcements WHERE enabled=1 ORDER BY updatedAt DESC LIMIT 1").all();
+    return sendJson(res, 200, { ok: true, items: rows, announcement: rows[0] || null });
+  }
+
+  // Event hosting requests (user)
+  if (pathname === "/api/event-requests" && method === "POST") {
+    const user = requireUser(req, res);
+    if (!user) return;
+    let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+    const title = String(body.title ?? "").trim();
+    if (!title || title.length < 3) return sendJson(res, 422, { ok: false, error: "عنوان درخواست الزامی است.", fields: { title: "حداقل ۳ نویسه" } });
+    const id = createEventRequest(user.id, { ...body, title, contactName: body.contactName ?? user.fullName, contactMobile: (body.contactMobile ?? body.mobile ?? user.mobile ?? "") });
+    return sendJson(res, 201, { ok: true, id });
+  }
+  if (pathname === "/api/event-requests" && method === "GET") {
+    const user = requireUser(req, res);
+    if (!user) return;
+    const mine = db.prepare("SELECT * FROM event_requests WHERE userId=? ORDER BY createdAt DESC").all(user.id);
+    return sendJson(res, 200, { ok: true, items: mine });
+  }
+
+  // Generic public forms (mim-request, contact, workshops, ...)
+  if (pathname === "/api/requests" && method === "POST") {
+    if (rateLimited(`req:${clientIp(req)}`, 30, 60 * 60_000)) return sendError(res, 429, "درخواست‌های ارسالی بیش از حد مجاز است.");
+    let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+    if (String(body._hp ?? "").trim()) return sendJson(res, 200, { ok: true, reference: null }); // honeypot
+    const kind = String(body.kind ?? "generic").trim().slice(0, 60) || "generic";
+    const viewer = getSessionUser(req);
+    const reference = `DEMO-${randomBytes(4).toString("hex").toUpperCase()}`;
+    const safePayload = { ...body };
+    delete safePayload._hp;
+    const r = db.prepare(`INSERT INTO contact_requests (kind, reference, payload, name, mobile, email, userId) VALUES (?,?,?,?,?,?,?)`)
+      .run(kind, reference, JSON.stringify(safePayload).slice(0, 10000),
+        String(body.fullName ?? body.name ?? "").slice(0, 200),
+        String(body.mobile ?? "").slice(0, 32),
+        String(body.email ?? "").slice(0, 200),
+        viewer ? viewer.id : null);
+    let eventRequestId = null;
+    if (kind === "mim-request" && viewer) {
+      const title = String(body.workshop || body.topic || "").trim()
+        || (body.orgName ? `درخواست برگزاری — ${String(body.orgName).trim()}` : "درخواست برگزاری رویداد");
+      eventRequestId = createEventRequest(viewer.id, {
+        title,
+        description: String(body.message ?? body.description ?? "").trim()
+          || `درخواست برگزاری (${String(body.format ?? "")}) برای ${String(body.participants ?? "")} نفر در ${String(body.city ?? "")}`,
+        orgName: body.orgName, orgType: body.orgType, city: body.city,
+        proposedDate: body.eventDate, participants: body.participants,
+        contactName: body.fullName, contactMobile: body.mobile,
       });
     }
-
-    if (request.method === "PATCH") {
-      if (auth.kind !== "session") return sendError(response, 403, "تغییر وضعیت فقط با نشست مدیریتی مجاز است.");
-      if (!originAllowed(request)) return sendError(response, 403, "منبع درخواست مجاز نیست.");
-      if (!csrfMatches(auth.session, String(request.headers["x-csrf-token"] ?? ""))) {
-        return sendError(response, 403, "توکن امنیتی نشست معتبر نیست.");
-      }
-
-      let payload;
-      try {
-        payload = await readJsonBody(request, 4096);
-      } catch (error) {
-        return sendError(response, error.status ?? 400, "داده ارسالی معتبر نیست.");
-      }
-
-      try {
-        const result = await enqueueMutation(() =>
-          applyStatusChange({
-            reference,
-            status: text(payload?.status, 40),
-            note: text(payload?.note, 500),
-            actor: auth.actor,
-            reopen: payload?.reopen === true,
-            expectedStatus: text(payload?.expectedStatus, 40) || null,
-          }),
-        );
-        log(result.event.action === "reopened" ? "admin_status_reopened" : "admin_status_changed", {
-          reference,
-          status: result.event.status,
-          actor: auth.actor,
-        });
-        return sendJson(response, 200, {
-          ok: true,
-          statuses: STATUSES,
-          policy: TRANSITIONS_FOR_UI,
-          record: result.record,
-          history: result.history,
-          auditPending: result.auditPending === true,
-        });
-      } catch (error) {
-        const [message, status] = TRANSITION_MESSAGES[error.code] ?? ["تغییر وضعیت انجام نشد.", error.status || 500];
-        return sendError(response, status, message, { "X-Transition-Error": error.code ?? "UNKNOWN" });
-      }
-    }
-
-    return sendMethodNotAllowed(response, "GET, PATCH");
+    return sendJson(res, 201, { ok: true, id: Number(r.lastInsertRowid), reference, eventRequestId });
+  }
+  if (pathname === "/api/requests" && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const { limit, offset } = paginate(url);
+    const items = db.prepare("SELECT * FROM contact_requests ORDER BY createdAt DESC LIMIT ? OFFSET ?").all(limit, offset);
+    return sendJson(res, 200, { ok: true, items, total: db.prepare("SELECT COUNT(*) c FROM contact_requests").get().c });
   }
 
-  if (pathname === "/api/admin/audit") {
-    if (request.method !== "GET") return sendMethodNotAllowed(response, "GET");
-    if (auth.kind !== "session") return sendError(response, 403, "مشاهده گزارش رویدادها فقط با نشست مدیریتی مجاز است.");
-    const page = Math.max(1, Number(searchParams.get("page") ?? 1));
-    const pageSize = Math.min(200, Math.max(1, Number(searchParams.get("pageSize") ?? 50)));
-    const sorted = [...memoryAudit].sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    const start = (page - 1) * pageSize;
-    return sendJson(response, 200, {
+  // Page views
+  if (pathname === "/api/pageview" && method === "POST") {
+    let body = {};
+    try { body = await readJson(req); } catch {}
+    const p = String(body.path ?? url.searchParams.get("path") ?? "").trim().slice(0, 200);
+    if (p) db.prepare("INSERT INTO page_views (path, ip, userAgent) VALUES (?,?,?)")
+      .run(p, clientIp(req), String(req.headers["user-agent"] ?? "").slice(0, 200));
+    return sendJson(res, 200, { ok: true });
+  }
+
+  /* ---------------- admin API ---------------- */
+
+  if (pathname === "/api/admin/stats" && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const c = (sql) => db.prepare(sql).get().c;
+    const totalUsers = c("SELECT COUNT(*) c FROM users");
+    const totalEvents = c("SELECT COUNT(*) c FROM events");
+    const activeEvents = c("SELECT COUNT(*) c FROM events WHERE status='published'");
+    const totalRegs = c("SELECT COUNT(*) c FROM event_registrations WHERE status='registered'");
+    const pendingRequests = c("SELECT COUNT(*) c FROM event_requests WHERE status='pending'");
+    const totalBooks = c("SELECT COUNT(*) c FROM books");
+    const totalProducts = c("SELECT COUNT(*) c FROM products");
+    const totalViews = c("SELECT COUNT(*) c FROM page_views");
+    const trend = db.prepare(`SELECT date(createdAt) AS day, COUNT(*) AS count FROM event_registrations
+      WHERE status='registered' AND createdAt >= date('now','-14 days') GROUP BY date(createdAt) ORDER BY day ASC`).all();
+    const viewsTrend = db.prepare(`SELECT date(createdAt) AS day, COUNT(*) AS count FROM page_views
+      WHERE createdAt >= date('now','-14 days') GROUP BY date(createdAt) ORDER BY day ASC`).all();
+    const topEvents = db.prepare(`SELECT e.id, e.title, e.slug, COUNT(er.id) AS regCount FROM events e
+      LEFT JOIN event_registrations er ON er.eventId=e.id AND er.status='registered'
+      GROUP BY e.id ORDER BY regCount DESC LIMIT 5`).all();
+    return sendJson(res, 200, {
       ok: true,
-      items: sorted.slice(start, start + pageSize),
-      total: sorted.length,
-      page,
-      pageSize,
-      corrupt: { audit: corruptCounts.audit },
+      stats: { totalUsers, totalEvents, activeEvents, totalRegs, pendingRequests, totalBooks, totalProducts, totalViews },
+      trend, viewsTrend, topEvents,
     });
   }
 
-  return sendError(response, 404, "مسیر یافت نشد.");
+  if (pathname === "/api/admin/users" && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const { limit, offset } = paginate(url);
+    const q = url.searchParams.get("q") || "";
+    const roleF = url.searchParams.get("role") || "";
+    const statusF = url.searchParams.get("status") || "";
+    const conds = []; const params = [];
+    if (q) { conds.push("(fullName LIKE ? OR email LIKE ? OR mobile LIKE ?)"); params.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+    if (roleF) { conds.push("role=?"); params.push(roleF); }
+    if (statusF) { conds.push("status=?"); params.push(statusF); }
+    const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+    const rows = db.prepare(`SELECT * FROM users ${where} ORDER BY createdAt DESC LIMIT ? OFFSET ?`).all(...params, limit, offset);
+    const total = db.prepare(`SELECT COUNT(*) c FROM users ${where}`).get(...params).c;
+    return sendJson(res, 200, { ok: true, items: rows.map(publicUser), total });
+  }
+
+  const adminUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+  if (adminUserMatch) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const id = Number(adminUserMatch[1]);
+    const target = db.prepare("SELECT * FROM users WHERE id=?").get(id);
+    if (!target) return sendError(res, 404, "کاربر یافت نشد.");
+    if (method === "PATCH" || method === "PUT") {
+      let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+      if (body.status !== undefined && !["active", "suspended", "pending"].includes(body.status)) return sendError(res, 422, "وضعیت نامعتبر.");
+      if (body.role !== undefined && !["user", "admin"].includes(body.role)) return sendError(res, 422, "نقش نامعتبر.");
+      if (id === admin.id && body.role !== undefined && body.role !== "admin") return sendError(res, 400, "مدیر نمی‌تواند دسترسی خود را حذف کند.");
+      if (id === admin.id && body.status !== undefined && body.status !== "active") return sendError(res, 400, "مدیر نمی‌تواند حساب خود را مسدود کند.");
+      const sets = []; const params = [];
+      if (body.fullName !== undefined) { sets.push("fullName=?"); params.push(String(body.fullName).trim().slice(0, 80)); }
+      if (body.email !== undefined) {
+        const v = body.email ? normalizeEmail(body.email) : null;
+        if (body.email && !v) return sendError(res, 422, "ایمیل نامعتبر.");
+        sets.push("email=?"); params.push(v);
+      }
+      if (body.mobile !== undefined) {
+        const v = body.mobile ? normalizeMobile(body.mobile) : null;
+        if (body.mobile && !v) return sendError(res, 422, "شماره موبایل نامعتبر.");
+        sets.push("mobile=?"); params.push(v);
+      }
+      if (body.status !== undefined) { sets.push("status=?"); params.push(body.status); }
+      if (body.role !== undefined) { sets.push("role=?"); params.push(body.role); }
+      if (body.password) { sets.push("passwordHash=?"); params.push(hashPassword(String(body.password))); }
+      if (sets.length) db.prepare(`UPDATE users SET ${sets.join(", ")}, updatedAt=? WHERE id=?`).run(...params, nowIso(), id);
+      return sendJson(res, 200, { ok: true, user: publicUser(db.prepare("SELECT * FROM users WHERE id=?").get(id)) });
+    }
+    if (method === "DELETE") {
+      if (id === admin.id) return sendError(res, 400, "مدیر نمی‌تواند حساب خود را حذف کند.");
+      db.prepare("DELETE FROM users WHERE id=?").run(id);
+      return sendJson(res, 200, { ok: true });
+    }
+    return sendError(res, 405, "Method Not Allowed");
+  }
+
+  const participantsMatch = pathname.match(/^\/api\/admin\/events\/(\d+)\/registrations$/);
+  if (participantsMatch && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const rows = db.prepare(`SELECT er.id, er.status, er.createdAt, u.fullName, u.email, u.mobile, u.id AS userId
+      FROM event_registrations er JOIN users u ON u.id=er.userId
+      WHERE er.eventId=? ORDER BY er.createdAt DESC`).all(Number(participantsMatch[1]));
+    return sendJson(res, 200, { ok: true, items: rows });
+  }
+
+  const crudMatch = pathname.match(/^\/api\/admin\/(events|books|products)(?:\/(\d+))?$/);
+  if (crudMatch) {
+    handleContentCrud(crudMatch[1], req, res, url, pathname, method, crudMatch[2]);
+    return;
+  }
+
+  if (pathname === "/api/admin/event-requests" && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const status = url.searchParams.get("status") || "";
+    const conds = []; const params = [];
+    if (status) { conds.push("er.status=?"); params.push(status); }
+    const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+    const rows = db.prepare(`SELECT er.*, u.fullName AS userFullName, u.email AS userEmail
+      FROM event_requests er LEFT JOIN users u ON u.id=er.userId ${where} ORDER BY er.createdAt DESC LIMIT 100`).all(...params);
+    return sendJson(res, 200, { ok: true, items: rows });
+  }
+
+  const adminReqMatch = pathname.match(/^\/api\/admin\/event-requests\/(\d+)(\/publish)?$/);
+  if (adminReqMatch) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const id = Number(adminReqMatch[1]);
+    const row = db.prepare("SELECT * FROM event_requests WHERE id=?").get(id);
+    if (!row) return sendError(res, 404, "درخواست یافت نشد.");
+    if (adminReqMatch[2] === "/publish" && method === "POST") {
+      const ev = publishRequestAsEvent(row);
+      db.prepare("UPDATE event_requests SET status='published', updatedAt=? WHERE id=?").run(nowIso(), id);
+      return sendJson(res, 201, { ok: true, event: eventRow(ev, admin), eventId: ev.id });
+    }
+    if (method === "PATCH" || method === "PUT") {
+      let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+      const valid = ["pending", "approved", "rejected", "needs_revision", "published"];
+      if (body.status !== undefined && !valid.includes(body.status)) return sendError(res, 422, "وضعیت نامعتبر.");
+      const sets = []; const params = [];
+      if (body.status !== undefined) { sets.push("status=?"); params.push(body.status); }
+      if (body.adminNote !== undefined) { sets.push("adminNote=?"); params.push(String(body.adminNote).trim().slice(0, 2000)); }
+      sets.push("updatedAt=?"); params.push(nowIso());
+      db.prepare(`UPDATE event_requests SET ${sets.join(", ")} WHERE id=?`).run(...params, id);
+      let createdEvent = null;
+      if (body.status === "published") {
+        createdEvent = publishRequestAsEvent(db.prepare("SELECT * FROM event_requests WHERE id=?").get(id));
+      }
+      return sendJson(res, 200, { ok: true, event: createdEvent ? eventRow(createdEvent, admin) : null, eventId: createdEvent?.id ?? null });
+    }
+    return sendError(res, 405, "Method Not Allowed");
+  }
+
+  if (pathname === "/api/admin/announcements" && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const rows = db.prepare("SELECT * FROM announcements ORDER BY updatedAt DESC").all();
+    return sendJson(res, 200, { ok: true, items: rows });
+  }
+  if (pathname === "/api/admin/announcements" && method === "POST") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+    const text = String(body.text ?? "").trim().slice(0, 500);
+    if (!text) return sendError(res, 422, "متن الزامی است.");
+    const now = nowIso();
+    const r = db.prepare("INSERT INTO announcements (text, link, enabled, createdAt, updatedAt) VALUES (?,?,?,?,?)")
+      .run(text, String(body.link ?? "").trim().slice(0, 500), body.enabled === false ? 0 : 1, now, now);
+    return sendJson(res, 201, { ok: true, id: Number(r.lastInsertRowid) });
+  }
+  const annMatch = pathname.match(/^\/api\/admin\/announcements\/(\d+)$/);
+  if (annMatch) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const id = Number(annMatch[1]);
+    if (method === "DELETE") {
+      db.prepare("DELETE FROM announcements WHERE id=?").run(id);
+      return sendJson(res, 200, { ok: true });
+    }
+    if (method === "PATCH" || method === "PUT" || method === "POST") {
+      let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+      const sets = []; const params = [];
+      if (body.text !== undefined) { sets.push("text=?"); params.push(String(body.text).trim().slice(0, 500)); }
+      if (body.link !== undefined) { sets.push("link=?"); params.push(String(body.link).trim().slice(0, 500)); }
+      if (body.enabled !== undefined) { sets.push("enabled=?"); params.push(body.enabled ? 1 : 0); }
+      if (sets.length) {
+        sets.push("updatedAt=?"); params.push(nowIso());
+        db.prepare(`UPDATE announcements SET ${sets.join(", ")} WHERE id=?`).run(...params, id);
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+    return sendError(res, 405, "Method Not Allowed");
+  }
+
+  if (pathname === "/api/admin/settings" && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const rows = db.prepare("SELECT * FROM site_settings").all();
+    const settings = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    return sendJson(res, 200, { ok: true, settings });
+  }
+  if (pathname === "/api/admin/settings" && method === "POST") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    let body; try { body = await readJson(req); } catch (e) { return sendError(res, e.status || 400, e.message); }
+    const now = nowIso();
+    for (const [k, v] of Object.entries(body || {})) {
+      if (typeof v !== "string" && typeof v !== "number" && typeof v !== "boolean") continue;
+      db.prepare("INSERT OR REPLACE INTO site_settings (key, value, updatedAt) VALUES (?,?,?)")
+        .run(String(k).slice(0, 80), String(v).slice(0, 2000), now);
+    }
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (pathname === "/api/admin/requests" && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const { limit, offset } = paginate(url);
+    const items = db.prepare("SELECT * FROM contact_requests ORDER BY createdAt DESC LIMIT ? OFFSET ?").all(limit, offset);
+    return sendJson(res, 200, { ok: true, items, total: db.prepare("SELECT COUNT(*) c FROM contact_requests").get().c });
+  }
+
+  if (pathname === "/api/admin/upload") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    await handleUpload(req, res, url, method, admin);
+    return;
+  }
+
+  if (pathname.startsWith("/api/admin/media")) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    if (method === "GET") {
+      const rows = db.prepare("SELECT * FROM media ORDER BY createdAt DESC LIMIT 200").all();
+      return sendJson(res, 200, { ok: true, items: rows });
+    }
+    const m = pathname.match(/\/api\/admin\/media\/(\d+)$/);
+    if (m && method === "DELETE") {
+      const row = db.prepare("SELECT * FROM media WHERE id=?").get(Number(m[1]));
+      if (row) {
+        try { rmSync(path.join(UPLOAD_DIR, row.filename), { force: true }); } catch {}
+        db.prepare("DELETE FROM media WHERE id=?").run(row.id);
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+    return sendError(res, 405, "Method Not Allowed");
+  }
+
+  return sendError(res, 404, "یافت نشد.");
 }
 
 /* ------------------------------------------------------------------ static */
 
-function isPublicPath(pathname) {
-  if (pathname === "/") return true;
-  if (pathname.startsWith("/assets/")) return !pathname.includes("..") && !pathname.includes("\0");
-  return /^\/(?:[a-z0-9][a-z0-9-]*\.html|robots\.txt|sitemap\.xml)$/.test(pathname);
-}
-
-function runtimeConfigScript() {
-  const config = {
-    festivalBaseUrl: "",
-    siteUrl: "",
-    apiBase: "/api",
-    environment: "demo",
-    demo: true,
-    demoMode: true,
-  };
-  return `/* Served by demo-preview/server.mjs — fake data only, not production. */\nwindow.RESANE_CONFIG = ${JSON.stringify(config, null, 2)};\n`;
-}
-
-function injectDemoNotice(html) {
-  if (html.includes("demo-preview-banner")) return html;
-  const headInsert =
-    '<meta name="robots" content="noindex,nofollow">' +
-    '<link rel="stylesheet" href="/assets/css/demo.css">';
-  const banner =
-    '<div class="demo-preview-banner" role="note">' +
-    "<strong>نسخه نمایشی</strong>" +
-    "<span>داده‌ها کاملاً ساختگی‌اند و این نسخه به سایت اصلی متصل نیست.</span>" +
-    "</div>";
-
-  let output = html;
-  output = /<\/head>/i.test(output)
-    ? output.replace(/<\/head>/i, () => `${headInsert}</head>`)
-    : `${headInsert}${output}`;
-  output = /<body[^>]*>/i.test(output)
-    ? output.replace(/<body[^>]*>/i, (match) => `${match}${banner}`)
-    : `${banner}${output}`;
-  return output;
-}
-
-const cacheControlFor = (filePath) => {
-  const ext = path.extname(filePath).toLowerCase();
-  if (ext === ".html") return "no-cache";
-  if (filePath.includes(`${path.sep}assets${path.sep}fonts${path.sep}`) || filePath.includes(`${path.sep}assets${path.sep}images${path.sep}`)) {
-    return "public, max-age=604800";
+function injectBanner(html) {
+  let out = html;
+  if (!out.includes("assets/css/demo.css")) {
+    out = out.replace("</head>", '  <link rel="stylesheet" href="assets/css/demo.css">\n</head>');
   }
-  if (ext === ".css" || ext === ".js") return "public, max-age=86400";
-  return "public, max-age=3600";
-};
-
-async function resolvePublicFile(pathname) {
-  let decoded;
-  try {
-    decoded = decodeURIComponent(pathname);
-  } catch {
-    return null;
+  if (!out.includes("demo-preview-banner")) {
+    out = out.replace(/(<body[^>]*>)/, `$1\n<div class="demo-preview-banner" role="note"><strong>${BANNER_TEXT}</strong></div>`);
   }
-  if (decoded.includes("\0")) return null;
-  const candidate = path.resolve(PUBLIC_DIR, `.${decoded}`);
-  if (candidate !== PUBLIC_DIR && !candidate.startsWith(PUBLIC_DIR + path.sep)) return null;
-  try {
-    const info = await stat(candidate);
-    if (info.isDirectory()) {
-      const index = path.join(candidate, "index.html");
-      const indexInfo = await stat(index).catch(() => null);
-      return indexInfo?.isFile() ? index : null;
+  return out;
+}
+
+function serveStatic(req, res, url) {
+  let pathname;
+  try { pathname = decodeURIComponent(url.pathname); }
+  catch { res.writeHead(400, securityHeaders()); return res.end("Bad Request"); }
+  if (pathname === "/") pathname = "/index.html";
+
+  // Demo uploads (own data dir only).
+  if (pathname.startsWith("/uploads/")) {
+    const name = pathname.slice("/uploads/".length);
+    if (!UPLOAD_NAME_RE.test(name)) { res.writeHead(404, securityHeaders()); return res.end("Not Found"); }
+    const full = path.join(UPLOAD_DIR, name);
+    if (!existsSync(full)) { res.writeHead(404, securityHeaders()); return res.end("Not Found"); }
+    const ext = path.extname(name).toLowerCase();
+    res.writeHead(200, {
+      "Content-Type": MIME[ext] || "application/octet-stream",
+      "Cache-Control": "public, max-age=86400",
+      ...securityHeaders(),
+    });
+    if (req.method === "HEAD") return res.end();
+    return res.end(readFileSync(full));
+  }
+
+  const filePath = path.join(PUBLIC_DIR, pathname);
+  const resolved = path.resolve(filePath);
+  if (!resolved.startsWith(path.resolve(PUBLIC_DIR))) {
+    res.writeHead(403, securityHeaders());
+    return res.end("Forbidden");
+  }
+
+  let target = resolved;
+  if (!existsSync(target) || !statSync(target).isFile()) {
+    const notFound = path.join(PUBLIC_DIR, "404.html");
+    if (existsSync(notFound)) {
+      res.writeHead(404, { "Content-Type": MIME[".html"], "Cache-Control": "no-cache", ...securityHeaders() });
+      if (req.method === "HEAD") return res.end();
+      return res.end(injectBanner(readFileSync(notFound, "utf8")));
     }
-    return info.isFile() ? candidate : null;
-  } catch {
-    return null;
-  }
-}
-
-async function sendBuffer(request, response, status, contentType, body, extraHeaders = {}) {
-  response.writeHead(status, {
-    ...SECURITY_HEADERS,
-    "Content-Type": contentType,
-    "Content-Length": body.length,
-    ...extraHeaders,
-  });
-  if (request.method === "HEAD") return response.end();
-  return response.end(body);
-}
-
-async function serveHtmlFile(request, response, filePath, status) {
-  const html = await readFile(filePath, "utf8");
-  const body = Buffer.from(injectDemoNotice(html), "utf8");
-  return sendBuffer(request, response, status, MIME[".html"], body, {
-    "Cache-Control": status === 404 ? "no-store" : "no-cache",
-  });
-}
-
-async function serveNotFound(request, response) {
-  const notFound = path.join(PUBLIC_DIR, "404.html");
-  const info = await stat(notFound).catch(() => null);
-  if (!info?.isFile()) return sendError(response, 404, "مسیر یافت نشد.");
-  return serveHtmlFile(request, response, notFound, 404);
-}
-
-async function serveStatic(request, response, url) {
-  if (request.method !== "GET" && request.method !== "HEAD") return sendMethodNotAllowed(response, "GET, HEAD");
-
-  if (url.pathname === "/assets/js/runtime-config.js") {
-    const body = Buffer.from(runtimeConfigScript(), "utf8");
-    return sendBuffer(request, response, 200, MIME[".js"], body, { "Cache-Control": "no-store" });
+    res.writeHead(404, securityHeaders());
+    return res.end("Not Found");
   }
 
-  if (url.pathname.startsWith("/api/")) return sendError(response, 404, "مسیر یافت نشد.");
-  if (!isPublicPath(url.pathname)) return serveNotFound(request, response);
-
-  const filePath = await resolvePublicFile(url.pathname === "/" ? "/index.html" : url.pathname);
-  if (!filePath) return serveNotFound(request, response);
-
-  const ext = path.extname(filePath).toLowerCase();
-  if (ext === ".html") return serveHtmlFile(request, response, filePath, 200);
-
-  const info = await stat(filePath);
-  const etag = `W/"${info.size.toString(16)}-${info.mtimeMs.toString(16)}"`;
+  const ext = path.extname(target).toLowerCase();
+  const isHtml = ext === ".html";
   const headers = {
-    "Content-Type": MIME[ext] ?? "application/octet-stream",
-    "Cache-Control": cacheControlFor(filePath),
-    ETag: etag,
-    "Last-Modified": info.mtime.toUTCString(),
+    "Content-Type": MIME[ext] || "application/octet-stream",
+    "Cache-Control": isHtml ? "no-cache" : "public, max-age=3600",
+    ...securityHeaders(),
   };
-  if (request.headers["if-none-match"] === etag) {
-    response.writeHead(304, { ...SECURITY_HEADERS, ...headers });
-    return response.end();
-  }
-  const body = await readFile(filePath);
-  return sendBuffer(request, response, 200, headers["Content-Type"], body, {
-    "Cache-Control": headers["Cache-Control"],
-    ETag: headers.ETag,
-    "Last-Modified": headers["Last-Modified"],
-  });
+  res.writeHead(200, headers);
+  if (req.method === "HEAD") return res.end();
+  if (isHtml) return res.end(injectBanner(readFileSync(target, "utf8")));
+  return res.end(readFileSync(target));
 }
 
-/* ------------------------------------------------------------------ server */
+/* -------------------------------------------------------------------- boot */
 
-const server = createServer(async (request, response) => {
-  const started = Date.now();
-  let url;
+const server = createServer(async (req, res) => {
   try {
-    url = new URL(request.url ?? "/", "http://localhost");
-  } catch {
-    return sendError(response, 400, "درخواست معتبر نیست.");
-  }
-
-  try {
-    if (url.pathname === "/api/health" || url.pathname === "/api/health/live") {
-      if (request.method !== "GET") return sendMethodNotAllowed(response, "GET");
-      return sendJson(response, 200, {
-        ok: true,
-        status: "healthy",
-        uptimeSeconds: Math.round((Date.now() - STARTED_AT) / 1000),
-        demo: true,
-        environment: "demo",
-      });
+    const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+    if (url.pathname.startsWith("/api/")) {
+      await handleApi(req, res, url);
+    } else if (req.method === "GET" || req.method === "HEAD") {
+      serveStatic(req, res, url);
+    } else {
+      res.writeHead(405, securityHeaders());
+      res.end("Method Not Allowed");
     }
-    if (url.pathname.startsWith("/api/admin/")) return await handleAdmin(request, response, url);
-    if (url.pathname === "/api/requests") {
-      return request.method === "POST"
-        ? await handleCreateRequest(request, response)
-        : handleLegacyList(request, response, url);
-    }
-    if (url.pathname.startsWith("/api/")) return sendError(response, 404, "مسیر یافت نشد.");
-    return await serveStatic(request, response, url);
-  } catch (error) {
-    log("unhandled", { message: error.message, path: url.pathname });
-    if (!response.headersSent) return sendError(response, 500, "خطای سرور.");
-    response.destroy();
-    return undefined;
-  } finally {
-    if (response.writableEnded || response.headersSent) {
-      log("request", {
-        method: request.method,
-        path: url.pathname,
-        status: response.statusCode,
-        ms: Date.now() - started,
-      });
-    }
+  } catch (err) {
+    console.error("[demo] request error:", err);
+    if (!res.headersSent) sendError(res, 500, "خطای داخلی سرور نمایشی.");
   }
 });
-
-server.keepAliveTimeout = 65_000;
-server.headersTimeout = 70_000;
-
-try {
-  await initStore();
-} catch (error) {
-  console.error(`[demo-preview] failed to initialise demo data: ${error.message}`);
-  process.exit(1);
-}
-
-if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
-  console.error("[demo-preview] PORT must be an integer between 0 and 65535.");
-  process.exit(1);
-}
 
 server.listen(PORT, HOST, () => {
-  log("demo_server_started", {
-    host: HOST,
-    port: PORT,
-    publicDir: PUBLIC_DIR,
-    dataDir: DATA_DIR,
-    seedRequests: memoryRequests.length,
-    actor: ADMIN_ACTOR,
-  });
-  if (!process.env.DEMO_ADMIN_PASSWORD) {
-    console.warn("[demo-preview] DEMO_ADMIN_PASSWORD is not set; using the documented fake demo password from README.md.");
-  }
+  console.log(`[mim-r demo] listening on http://${HOST}:${server.address().port}`);
+  console.log(`[mim-r demo] data dir: ${DATA_DIR} (sqlite + uploads, independent of production)`);
+  console.log(`[mim-r demo] admin login: ${ADMIN_EMAIL} (password from DEMO_ADMIN_PASSWORD env)`);
 });
-
-for (const signal of ["SIGTERM", "SIGINT"]) {
-  process.on(signal, () => {
-    log("shutdown", { signal });
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 5000).unref();
-  });
-}

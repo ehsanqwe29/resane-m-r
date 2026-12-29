@@ -1,14 +1,16 @@
 {
-  "name": "resane123-demo-preview",
-  "version": "1.0.0",
+  "name": "mim-r-demo-preview",
+  "version": "2.0.0",
   "private": true,
-  "description": "Standalone fake-data demo of Resane123. Not connected to production.",
+  "description": "Standalone fake-data demo of the Mim R site. Independent SQLite DB and admin; not connected to production.",
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs"
+    "sync": "node sync-from-site.mjs",
+    "test": "node tests/smoke.mjs",
+    "check": "node --check server.mjs && node --check sync-from-site.mjs"
   }
 }

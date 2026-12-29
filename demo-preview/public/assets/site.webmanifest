@@ -1,14 +1,14 @@
 {
-  "name": "گروه جهادی رسانه تراز انقلاب اسلامی",
-  "short_name": "رسانه تراز",
+  "name": "میم ر",
+  "short_name": "میم ر",
   "description": "کارگاه‌های رسانه، رویداد میم‌رسانه و سامانه جشنواره‌ها",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fbf9f4",
-  "theme_color": "#0b3a2e",
+  "background_color": "#0f1729",
+  "theme_color": "#0f1729",
   "icons": [
     { "src": "assets/images/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "assets/images/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
