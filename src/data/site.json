@@ -1,52 +1,136 @@
 {
-  "name": "گروه جهادی رسانه تراز انقلاب اسلامی",
-  "shortName": "رسانه تراز",
-  "monogram": "ت",
-  "tagline": "برای تحقق رسانه تراز انقلاب اسلامی، به نفر نیاز داریم نه اثر!",
-  "description": "قرارگاه مردمی تربیت انسان‌رسانه؛ کارگاه‌های تخصصی رسانه، رویدادهای میم‌رسانه و سامانه جشنواره‌ها برای فعالان جهاد تبیین.",
+  "name": "میم ر",
+  "fullName": "میم ر — مجموعه فرهنگی رسانه‌ای",
+  "shortName": "میم ر",
+  "monogram": "م",
+  "tagline": "روایتِ درست، تربیتِ انسان‌رسانه",
+  "description": "میم ر — مجموعه فرهنگی رسانه‌ای؛ تربیت انسان‌رسانه، تولید محتوای اثرگذار و روایت درست برای جهاد تبیین.",
   "locale": "fa-IR",
-  "themeColor": "#0b3a2e",
+  "themeColor": "#0f1729",
   "contact": {
     "phone": "۰۲۱-۶۶۹۸۱۷۳۳",
     "phoneHref": "+982166981733",
     "mobile": "۰۹۱۰-۶۸۶۹۹۷۰",
     "mobileHref": "+989106869970",
     "whatsapp": "989106869970",
-    "address": "تهران، قرارگاه مرکزی رسانه تراز",
-    "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷"
+    "address": "تهران، مجموعه فرهنگی میم ر",
+    "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+    "email": "info@mim-r.ir",
+    "instagram": "https://instagram.com/mim_r_media",
+    "telegram": "https://t.me/mim_r_media"
   },
   "nav": [
-    { "key": "home", "label": "خانه", "href": "index.html" },
-    { "key": "festivals", "label": "سامانه جشنواره‌ها", "href": "festivals.html", "feature": true },
-    { "key": "workshops", "label": "کارگاه‌ها", "href": "workshops.html" },
-    { "key": "library", "label": "کتابخانه", "href": "magazine.html" },
-    { "key": "gallery", "label": "گالری", "href": "gallery.html" },
-    { "key": "faeraneh", "label": "فائرانه", "href": "faeraneh.html" },
-    { "key": "about", "label": "دیباچه", "href": "dibacheh.html" }
+    {
+      "key": "home",
+      "label": "خانه",
+      "href": "index.html"
+    },
+    {
+      "key": "about",
+      "label": "درباره ما",
+      "href": "about.html"
+    },
+    {
+      "key": "events",
+      "label": "رویدادها",
+      "href": "events.html"
+    },
+    {
+      "key": "books",
+      "label": "کتاب‌ها",
+      "href": "books.html"
+    },
+    {
+      "key": "products",
+      "label": "محصولات",
+      "href": "products.html"
+    },
+    {
+      "key": "media",
+      "label": "رسانه",
+      "href": "media.html"
+    },
+    {
+      "key": "contact",
+      "label": "تماس با ما",
+      "href": "contact.html"
+    },
+    {
+      "key": "account",
+      "label": "حساب من",
+      "href": "account.html"
+    }
   ],
   "bottomNav": [
-    { "key": "home", "label": "خانه", "href": "index.html", "icon": "home" },
-    { "key": "festivals", "label": "جشنواره‌ها", "href": "festivals.html", "icon": "trophy" },
-    { "key": "workshops", "label": "کارگاه‌ها", "href": "workshops.html", "icon": "clapper" },
-    { "key": "request", "label": "درخواست", "href": "mim-request.html", "icon": "send" }
+    {
+      "key": "home",
+      "label": "خانه",
+      "href": "index.html",
+      "icon": "home"
+    },
+    {
+      "key": "events",
+      "label": "رویدادها",
+      "href": "events.html",
+      "icon": "calendar"
+    },
+    {
+      "key": "books",
+      "label": "کتاب‌ها",
+      "href": "books.html",
+      "icon": "book"
+    },
+    {
+      "key": "account",
+      "label": "حساب من",
+      "href": "account.html",
+      "icon": "user"
+    }
   ],
   "footerLinks": [
-    { "label": "دیباچه و مرام‌نامه", "href": "dibacheh.html" },
-    { "label": "کارگاه‌ها و دوره‌ها", "href": "workshops.html" },
-    { "label": "درخواست رویداد میم‌رسانه", "href": "mim-request.html" },
-    { "label": "کتابخانه و کتاب زیست رسانه‌ای", "href": "magazine.html" },
-    { "label": "پرسش‌های متداول", "href": "faq.html" },
-    { "label": "گالری و گزارش تصویری", "href": "gallery.html" }
+    {
+      "label": "درباره میم ر",
+      "href": "about.html"
+    },
+    {
+      "label": "رویدادها و کارگاه‌ها",
+      "href": "events.html"
+    },
+    {
+      "label": "کتاب‌ها",
+      "href": "books.html"
+    },
+    {
+      "label": "محصولات فرهنگی",
+      "href": "products.html"
+    },
+    {
+      "label": "رسانه و محتوا",
+      "href": "media.html"
+    },
+    {
+      "label": "تماس با ما",
+      "href": "contact.html"
+    }
   ],
   "stats": [
-    { "value": "۴۵+", "label": "کارگاه و دوره برگزارشده" },
-    { "value": "۱٬۲۰۰+", "label": "دانش‌پژوه و انسان‌رسانه" },
-    { "value": "۱۸", "label": "استان و منطقه تحت پوشش" }
+    {
+      "value": "۴۵+",
+      "label": "رویداد برگزار شده"
+    },
+    {
+      "value": "۱٬۲۰۰+",
+      "label": "عضو فعال"
+    },
+    {
+      "value": "۱۸",
+      "label": "استان تحت پوشش"
+    }
   ],
   "audience": [
     "مساجد و تشکل‌های مردمی",
     "مدارس و مراکز آموزشی",
     "ادارات و نهادهای فرهنگی",
-    "هسته‌های دانشجویی و بانوان رسانه"
+    "هسته‌های دانشجویی و فعالان رسانه"
   ]
 }

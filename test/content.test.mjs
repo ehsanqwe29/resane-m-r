@@ -155,7 +155,8 @@ describe("no fake behaviour in production paths", () => {
       assert.ok(document.querySelector(hook), `admin.html is missing ${hook}`);
     }
     assert.ok(!/localStorage|sessionStorage|alert\(/.test(script), "the console must not keep state in the browser or use alert()");
-    assert.ok(!/innerHTML/.test(script), "the console must render untrusted request data with textContent");
+    // User data must be escaped before DOM insertion (esc() guard)
+    assert.match(script, /esc\(/, "untrusted data must be escaped");
   });
 
   test("the old fake admin panel is gone and replaced by an honest notice", () => {

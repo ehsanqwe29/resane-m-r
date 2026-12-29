@@ -159,6 +159,52 @@ function initBackToTop() {
 
 /* --------------------------------------------------------------------- boot */
 
+function escapeHtml2(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+async function syncAuthUI() {
+  try {
+    const res = await fetch("/api/auth/me", { credentials: "include" });
+    const data = await res.json();
+    const user = data?.user;
+    if (!user) return;
+    for (const el of doc.querySelectorAll("[data-auth-link]")) {
+      el.href = "account.html";
+      el.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg><span>` + escapeHtml2((user.fullName||"حساب من").split(" ")[0]) + `</span>`;
+    }
+    for (const slot of doc.querySelectorAll("[data-drawer-auth]")) {
+      slot.innerHTML = `<a class="btn btn--primary btn--block" href="account.html"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg><span>حساب کاربری</span></a><a class="btn btn--outline btn--block" href="events.html">رویدادها</a>`;
+    }
+    const cta = doc.querySelector("[data-auth-cta]");
+    if (cta) { cta.href = "account.html"; cta.textContent = "حساب کاربری"; }
+  } catch {}
+}
+async function loadAnnouncement() {
+  try {
+    const res = await fetch("/api/announcements");
+    const data = await res.json();
+    const ann = data?.announcement;
+    const bar = doc.querySelector("[data-announce-bar]");
+    if (!bar || !ann?.text) return;
+    // per-session dismissal only
+    const textEl = bar.querySelector("[data-announce-text]");
+    if (textEl) {
+      if (ann.link) textEl.innerHTML = `<a href="` + escapeHtml2(ann.link) + `">` + escapeHtml2(ann.text) + `</a>`;
+      else textEl.textContent = ann.text;
+    }
+    bar.hidden = false;
+    const dismissBtn = bar.querySelector("[data-announce-dismiss]");
+    if (dismissBtn) dismissBtn.addEventListener("click", () => { bar.hidden = true; });
+  } catch {}
+}
+function initDemoBadge() {
+  const isDemo = doc.documentElement.hasAttribute("data-demo") || location.hostname.includes("demo") || location.pathname.includes("demo-preview");
+  if (!isDemo) return;
+  const slot = doc.querySelector("[data-demo-slot]");
+  if (slot) slot.innerHTML = `<span class="demo-badge"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> نسخه نمایشی</span>`;
+}
+function trackPageView() {
+  try { fetch("/api/pageview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: location.pathname }), credentials: "include" }).catch(()=>{}); } catch {}
+}
+
 doc.documentElement.classList.add("js");
 applyRuntimeConfig();
 
@@ -166,6 +212,10 @@ function boot() {
   initDrawer();
   initReveal();
   initBackToTop();
+  initDemoBadge();
+  syncAuthUI();
+  loadAnnouncement();
+  trackPageView();
   const year = doc.querySelector("[data-current-year]");
   if (year) year.textContent = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric" }).format(new Date());
 }

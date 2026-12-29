@@ -1,0 +1,39 @@
+<!--meta {
+  "path": "products.html",
+  "title": "محصولات فرهنگی | میم ر — رسانه",
+  "description": "محصولات فرهنگی و آموزشی میم ر — بسته‌ها و دوره‌های تخصصی.",
+  "nav": "products",
+  "script": "products.js"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body>
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="products-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه"><ol class="breadcrumb"><li><a href="index.html">خانه</a></li><li aria-current="page">محصولات</li></ol></nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">محصولات فرهنگی</span>
+        <h1 id="products-title">محصولات میم ر</h1>
+        <p class="lead">بسته‌های آموزشی، دوره‌های تصویری و محصولات فرهنگی مجموعه.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar">
+        <label class="field"><span class="visually-hidden">جستجو</span><input class="field__control" type="search" placeholder="جستجوی محصول..." data-product-search></label>
+      </div>
+      <div id="products-list" class="grid grid--3"><p class="muted">در حال بارگذاری…</p></div>
+      <div id="products-empty" class="empty" hidden>محصولی یافت نشد.</div>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

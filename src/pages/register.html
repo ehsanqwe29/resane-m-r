@@ -1,0 +1,63 @@
+<!--meta {
+  "path": "register.html",
+  "title": "ثبت‌نام | میم ر — رسانه",
+  "description": "ایجاد حساب کاربری در میم ر.",
+  "nav": "account",
+  "script": "auth.js",
+  "noindex": true
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body>
+{{#include partials/header.html}}
+<main id="main">
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="auth-card">
+        <div class="auth-card__head">
+          <span class="brand__mark" aria-hidden="true">م</span>
+          <h1>ایجاد حساب کاربری</h1>
+          <p class="muted">عضو خانواده میم ر شوید — ثبت‌نام در رویدادها فقط با حساب کاربری امکان‌پذیر است.</p>
+        </div>
+
+        <form class="form" id="register-form" novalidate>
+          <label class="field">
+            <span class="field__label">نام و نام خانوادگی</span>
+            <input class="field__control" type="text" name="fullName" required autocomplete="name" placeholder="مثال: علی حسینی">
+            <span class="field__error" data-error-for="fullName"></span>
+          </label>
+          <label class="field">
+            <span class="field__label">ایمیل <span class="field__optional">(اختیاری اگر موبایل وارد می‌کنید)</span></span>
+            <input class="field__control" type="email" name="email" autocomplete="email" dir="ltr" placeholder="example@mail.com">
+            <span class="field__error" data-error-for="email"></span>
+          </label>
+          <label class="field">
+            <span class="field__label">شماره موبایل</span>
+            <input class="field__control" type="tel" name="mobile" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="09123456789">
+            <span class="field__error" data-error-for="mobile"></span>
+          </label>
+          <label class="field">
+            <span class="field__label">رمز عبور <span class="field__optional">(حداقل ۸ نویسه)</span></span>
+            <input class="field__control" type="password" name="password" required autocomplete="new-password" dir="ltr">
+            <span class="field__error" data-error-for="password"></span>
+          </label>
+          <label class="field">
+            <span class="field__label">تکرار رمز عبور</span>
+            <input class="field__control" type="password" name="confirmPassword" required autocomplete="new-password" dir="ltr">
+            <span class="field__error" data-error-for="confirmPassword"></span>
+          </label>
+          <p class="notice" id="register-notice" role="status" aria-live="polite"></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit" data-submit>ثبت‌نام</button>
+          <p class="form-note">قبلاً ثبت‌نام کرده‌اید؟ <a href="login.html">وارد شوید</a></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>
