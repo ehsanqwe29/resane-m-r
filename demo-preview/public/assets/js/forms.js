@@ -83,7 +83,7 @@ function whatsappSummary(kind, data) {
     newsletter: "عضویت در باشگاه انسان‌رسانه",
     "library-order": "درخواست تهیه کتاب/فیلم آموزشی",
   };
-  const lines = [`${labels[kind] ?? "درخواست"} — رسانه تراز`];
+  const lines = [`${labels[kind] ?? "درخواست"} — میم ر`];
   if (data.workshop) lines.push(`کارگاه: ${data.workshop}`);
   if (data.item) lines.push(`محصول: ${data.item}`);
   if (data.orgName) lines.push(`مجموعه: ${data.orgName}`);

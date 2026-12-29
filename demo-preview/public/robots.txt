@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /api/
 
-Sitemap: https://resane123.example/sitemap.xml
+Sitemap: https://mim-r.demo/sitemap.xml
