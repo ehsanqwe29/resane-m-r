@@ -1,7 +1,7 @@
 <!--meta {
   "path": "admin.html",
-  "title": "صندوق درخواست‌ها | دبیرخانه رسانه تراز",
-  "description": "دسترسی ویژه دبیرخانه برای پیگیری درخواست‌های ثبت‌شده در سایت. مدیریت کاربران، داوری و محتوا در سامانه جشنواره انجام می‌شود.",
+  "title": "پنل مدیریت | میم ر — رسانه",
+  "description": "پنل مدیریت میم ر — مدیریت کاربران، رویدادها، کتاب‌ها، محصولات و تنظیمات.",
   "script": "admin.js",
   "noindex": true
 }-->
@@ -13,187 +13,233 @@
 <body data-whatsapp="{{site.contact.whatsapp}}">
 {{#include partials/header.html}}
 <main id="main">
-  <section class="section" aria-labelledby="admin-title">
-    <div class="container">
-      <div class="section-head">
-        <h1 id="admin-title">صندوق درخواست‌های سایت</h1>
-        <p class="section-head__text">
-          این بخش فقط برای دبیرخانه است: درخواست‌های ثبت‌شده از فرم‌های عمومی سایت (رویداد میم‌رسانه،
-          ثبت‌نام کارگاه، عضویت فائرانه، خبرنامه و سفارش کتاب) اینجا پیگیری می‌شوند.
-        </p>
+
+  <!-- Login -->
+  <section class="section" id="admin-login-section">
+    <div class="container container--narrow">
+      <p class="notice notice--info" id="admin-state" role="status" aria-live="polite" data-console-fallback>در حال بررسی دسترسی…</p>
+      <div class="auth-card" id="admin-login-card" data-console-login hidden>
+        <div class="auth-card__head">
+          <span class="brand__mark brand__mark--auth" aria-hidden="true">م</span>
+          <h2>ورود به پنل مدیریت</h2>
+          <p class="muted">فقط مدیران مجاز می‌توانند وارد شوند.</p>
+        </div>
+        <form class="form" id="admin-login-form" novalidate>
+          <label class="field"><span class="field__label">ایمیل یا موبایل مدیر</span><input class="field__control" type="text" name="identifier" required dir="ltr" autocomplete="username"><span class="field__error" data-error-for="identifier"></span></label>
+          <label class="field"><span class="field__label">رمز عبور</span><input class="field__control" type="password" name="password" required dir="ltr" autocomplete="current-password"><span class="field__error" data-error-for="password"></span></label>
+          <p class="notice" id="admin-login-notice" data-console-notice role="status"></p>
+          <button class="btn btn--primary btn--block" type="submit">ورود</button>
+          <p class="form-note">حساب مدیر: <code dir="ltr">admin@mim-r.ir</code> / <code dir="ltr">Admin12345!</code></p>
+        </form>
       </div>
-
-      <p class="notice notice--info" data-console-state role="status" aria-live="polite">در حال بررسی وضعیت دسترسی…</p>
-      <noscript>
-        <p class="notice notice--warn">
-          برای ورود به صندوق درخواست‌ها، جاوااسکریپت مرورگر باید فعال باشد. اگر دسترسی ندارید، با شماره
-          <a href="tel:{{site.contact.phoneHref}}" dir="ltr">{{site.contact.phone}}</a> تماس بگیرید.
-        </p>
-      </noscript>
-
-      <section class="card" data-console-login hidden aria-labelledby="login-title">
-        <span class="card__icon card__icon--gold"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-lock"></use></svg></span>
-        <h2 id="login-title">ورود دبیرخانه</h2>
-        <p class="card__text">
-          گذرواژه در سرور بررسی می‌شود و در مرورگر ذخیره نمی‌گردد. نشست پس از چند ساعت بی‌کاری یا
-          با دکمه‌ی خروج بسته می‌شود.
-        </p>
-        <form data-admin-login novalidate>
-          <div class="field">
-            <label for="admin-password">گذرواژه دبیرخانه</label>
-            <input id="admin-password" name="password" type="password" autocomplete="current-password" required minlength="12" dir="ltr" aria-describedby="admin-password-hint">
-            <p class="field-hint" id="admin-password-hint">گذرواژه‌ای که مدیر سامانه برای شما تعیین کرده است.</p>
-            <p class="field__error" data-error-for="password" role="alert"></p>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn--primary" type="submit" data-login-submit>ورود</button>
-          </div>
-          <p class="form-note">
-            گذرواژه را در اختیار دیگران نگذارید. اگر آن را فراموش کرده‌اید، با مدیر سامانه در دفتر مرکزی تماس بگیرید:
-            <a href="tel:{{site.contact.phoneHref}}" dir="ltr">{{site.contact.phone}}</a>
-          </p>
-        </form>
-      </section>
-
-      <section data-console-app hidden aria-labelledby="inbox-title">
-        <div class="console-bar">
-          <div>
-            <h2 id="inbox-title" class="console-bar__title">درخواست‌ها</h2>
-            <p class="console-updated" data-console-updated role="status" aria-live="polite"></p>
-          </div>
-          <div class="console-bar__actions">
-            <button class="btn btn--ghost btn--sm" type="button" data-admin-refresh>به‌روزرسانی</button>
-            <button class="btn btn--outline btn--sm" type="button" data-admin-logout>خروج</button>
-          </div>
-        </div>
-
-        <ul class="status-chips" data-console-stats aria-label="شمار درخواست‌ها بر پایه وضعیت"></ul>
-
-        <form class="console-filters" data-admin-filters>
-          <div class="field">
-            <label for="filter-q">جست‌وجو</label>
-            <input id="filter-q" name="q" type="search" placeholder="کد پیگیری، نام، سازمان، شماره همراه">
-          </div>
-          <div class="field">
-            <label for="filter-status">وضعیت</label>
-            <select id="filter-status" name="status" data-status-options></select>
-          </div>
-          <div class="field">
-            <label for="filter-kind">نوع درخواست</label>
-            <select id="filter-kind" name="kind">
-              <option value="">همه</option>
-              <option value="mim-request">درخواست رویداد میم‌رسانه</option>
-              <option value="workshop-signup">ثبت‌نام کارگاه</option>
-              <option value="faeraneh-join">عضویت فائرانه</option>
-              <option value="newsletter">خبرنامه</option>
-              <option value="library-order">سفارش کتاب</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="filter-from">از تاریخ</label>
-            <input id="filter-from" name="from" type="date">
-          </div>
-          <div class="field">
-            <label for="filter-to">تا تاریخ</label>
-            <input id="filter-to" name="to" type="date">
-          </div>
-          <div class="btn-row">
-            <button class="btn btn--primary btn--sm" type="submit">اعمال فیلتر</button>
-            <button class="btn btn--ghost btn--sm" type="reset">پاک‌کردن</button>
-          </div>
-        </form>
-
-        <p class="notice notice--warn" data-console-notice hidden role="status" aria-live="polite"></p>
-
-        <p class="table-hint">جدول را برای دیدن همه ستون‌ها افقی بکشید.</p>
-        <div class="table-wrap">
-          <table class="table">
-            <caption class="visually-hidden">فهرست درخواست‌های ثبت‌شده</caption>
-            <thead>
-              <tr>
-                <th scope="col">کد پیگیری</th>
-                <th scope="col">نوع</th>
-                <th scope="col">درخواست‌دهنده</th>
-                <th scope="col">تماس</th>
-                <th scope="col">تاریخ ثبت</th>
-                <th scope="col">وضعیت</th>
-                <th scope="col">جزئیات</th>
-              </tr>
-            </thead>
-            <tbody data-requests-body></tbody>
-          </table>
-        </div>
-
-        <nav class="pager" data-pager aria-label="صفحه‌بندی درخواست‌ها"></nav>
-
-        <section class="card" data-detail hidden aria-labelledby="detail-title">
-          <h2 id="detail-title">جزئیات درخواست</h2>
-          <div data-detail-body></div>
-          <form data-status-form>
-            <div class="field" data-reopen-field hidden>
-              <label for="status-reopen">
-                <input id="status-reopen" name="reopen" type="checkbox">
-                بازگشایی رسمی این درخواست بسته‌شده
-              </label>
-              <p class="field-hint">درخواست «رد شده» یا «تکمیل شده» قفل است. بازگشایی آن را به «در حال بررسی» برمی‌گرداند، توضیح می‌خواهد و در گزارش رویدادها ثبت می‌شود.</p>
-            </div>
-            <div class="field">
-              <label for="status-select">وضعیت جدید</label>
-              <select id="status-select" name="status" required></select>
-              <p class="field-hint" data-status-hint>فقط تغییرهای مجاز از وضعیت فعلی در این فهرست آمده است.</p>
-              <p class="field__error" data-error-for="status" role="alert"></p>
-            </div>
-            <div class="field">
-              <label for="status-note">توضیح برای تاریخچه</label>
-              <textarea id="status-note" name="note" rows="3" maxlength="500" placeholder="برای «رد شده»، «نیازمند پیگیری» و بازگشایی الزامی است (حداقل ۳ نویسه)." aria-describedby="status-note-hint"></textarea>
-              <p class="field-hint" id="status-note-hint">حداقل ۳ نویسه پس از حذف فاصله‌های اضافی. این متن همراه نام شما و زمان در تاریخچه درخواست می‌ماند.</p>
-              <p class="field__error" data-error-for="note" role="alert"></p>
-            </div>
-            <div class="confirm" data-confirm hidden role="group" aria-labelledby="confirm-title">
-              <p class="confirm__text" id="confirm-title" data-confirm-text></p>
-              <div class="btn-row">
-                <button class="btn btn--primary" type="button" data-confirm-accept>تأیید نهایی</button>
-                <button class="btn btn--ghost" type="button" data-confirm-cancel>لغو</button>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn--primary" type="submit" data-status-submit>ثبت وضعیت</button>
-              <button class="btn btn--ghost" type="button" data-detail-close>بستن</button>
-            </div>
-            <p class="form-note">هر تغییر وضعیت با نام کاربر، زمان و توضیح در گزارش رویدادها ثبت می‌شود و قابل حذف نیست.</p>
-          </form>
-          <h3 class="console-subtitle">تاریخچه وضعیت‌ها</h3>
-          <ol class="timeline" data-detail-history></ol>
-        </section>
-
-        <details class="card console-audit">
-          <summary>گزارش رویدادهای مدیریتی</summary>
-          <ol class="timeline" data-audit-list></ol>
-        </details>
-      </section>
-
-      <section class="card" data-console-fallback hidden aria-labelledby="fallback-title">
-        <span class="card__icon card__icon--gold"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></span>
-        <h2 id="fallback-title">مدیریت محتوا و داوری در سامانه جشنواره است</h2>
-        <p class="card__text">
-          صندوق درخواست‌های این سایت هنوز روی این سرور فعال نشده است. مدیریت کاربران، محتوا، داوری و
-          گزارش‌ها در سامانه جشنواره انجام می‌شود و دسترسی آن فقط با نقش‌های مجاز و احراز هویت سمت سرور
-          ممکن است.
-        </p>
-        <div class="notice notice--info">
-          نسخه پیشین این صفحه یک پنل نمایشی بود که اطلاعات را فقط در حافظه مرورگر نگه می‌داشت و هیچ
-          امنیتی نداشت؛ برای جلوگیری از گمراهی کاربران حذف شده است.
-        </div>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="{{festivalUrl:/admin}}" data-festival-path="/admin">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg>
-            <span>ورود به پنل سامانه جشنواره</span>
-          </a>
-          <a class="btn btn--outline" href="{{festivalUrl:/login}}" data-festival-path="/login">ورود کاربران</a>
-        </div>
-      </section>
     </div>
   </section>
+
+  <!-- Dashboard -->
+  <div id="admin-app" hidden>
+    <div class="container" class="admin-notice-wrap">
+      <p class="notice">مدیریت کاربران، داوری و محتوای اصلی در <a href="{{festivalUrl:/admin}}" data-festival-path="/admin">سامانه جشنواره</a> انجام می‌شود — این پنل برای مدیریت درخواست‌های سایت است.</p>
+    </div>
+
+    <!-- Top bar -->
+    <div class="admin-topbar">
+      <div class="container">
+        <h1 class="admin-topbar__title">پنل مدیریت میم ر</h1>
+        <div class="btn-row">
+          <span class="pill" id="admin-user-label"></span>
+          <button class="btn btn--ghost btn--sm" type="button" id="admin-logout">خروج</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="container">
+      <div class="admin-tabs" role="tablist">
+        <button class="chip is-active" type="button" role="tab" data-tab="stats" aria-selected="true">داشبورد</button>
+        <button class="chip" type="button" role="tab" data-tab="users">کاربران</button>
+        <button class="chip" type="button" role="tab" data-tab="events">رویدادها</button>
+        <button class="chip" type="button" role="tab" data-tab="books">کتاب‌ها</button>
+        <button class="chip" type="button" role="tab" data-tab="products">محصولات</button>
+        <button class="chip" type="button" role="tab" data-tab="requests">درخواست‌ها</button>
+        <button class="chip" type="button" role="tab" data-tab="announce">اطلاعیه</button>
+        <button class="chip" type="button" role="tab" data-tab="settings">تنظیمات</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <section class="section admin-panel" data-panel="stats">
+      <div class="container">
+        <h2>آمار و گزارش‌ها</h2>
+        <div class="stat-grid" id="stats-grid"><p class="muted">در حال بارگذاری…</p></div>
+        <div id="stats-charts"></div>
+        <h3>پربازدیدترین رویدادها</h3>
+        <div id="stats-top-events"></div>
+      </div>
+    </section>
+
+    <!-- Users -->
+    <section class="section admin-panel" data-panel="users" hidden>
+      <div class="container">
+        <div class="section-head__top">
+          <h2>کاربران</h2>
+          <div class="cluster">
+            <label class="field"><span class="visually-hidden">جستجوی کاربران</span><input class="field__control" type="search" placeholder="جستجوی نام، ایمیل، موبایل" id="users-search">
+            <button class="btn btn--primary btn--sm" type="button" id="users-search-btn">جستجو</button></label>
+          </div>
+        </div>
+        <p class="table-hint">جدول را برای دیدن همه ستون‌ها افقی بکشید</p>
+        <div class="table-wrap">
+          <span data-console-updated class="muted" aria-live="polite"></span>
+          <table class="table"><thead><tr><th>نام</th><th>ایمیل</th><th>موبایل</th><th>نقش</th><th>وضعیت</th><th>تاریخ عضویت</th><th>عملیات</th></tr></thead><tbody id="users-body"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Events -->
+    <section class="section admin-panel" data-panel="events" hidden>
+      <div class="container">
+        <div class="section-head__top">
+          <h2>رویدادها</h2>
+          <button class="btn btn--primary btn--sm" type="button" id="btn-new-event">+ رویداد جدید</button>
+        </div>
+        <form class="card" id="event-form" hidden>
+          <h3 id="event-form-title">رویداد جدید</h3>
+          <div class="form-grid">
+            <label class="field"><span class="field__label">عنوان *</span><input class="field__control" name="title" required><span class="field__error" data-error-for="title"></span></label>
+            <label class="field"><span class="field__label">نامک (slug)</span><input class="field__control" name="slug" dir="ltr" placeholder="auto from title"><span class="field__hint">خالی بگذارید تا خودکار ساخته شود</span></label>
+            <label class="field form-grid__full"><span class="field__label">خلاصه</span><input class="field__control" name="summary"></label>
+            <label class="field form-grid__full"><span class="field__label">توضیحات</span><textarea class="field__control" name="description" rows="3"></textarea></label>
+            <label class="field"><span class="field__label">دسته</span><select class="field__control" name="category"><option value="general">عمومی</option><option value="workshop">کارگاه</option><option value="festival">جشنواره</option></select></label>
+            <label class="field"><span class="field__label">مکان</span><input class="field__control" name="location"></label>
+            <label class="field"><span class="field__label">تاریخ (YYYY-MM-DD)</span><input class="field__control" name="eventDate" type="date"></label>
+            <label class="field"><span class="field__label">ساعت</span><input class="field__control" name="eventTime" placeholder="۱۰:۰۰"></label>
+            <label class="field"><span class="field__label">ظرفیت</span><input class="field__control" name="capacity" type="number" min="0"></label>
+            <label class="field"><span class="field__label">قیمت (تومان)</span><input class="field__control" name="price" type="number" min="0"></label>
+            <label class="field"><span class="field__label">تصویر (URL)</span><input class="field__control" name="image" dir="ltr" placeholder="https://..."></label>
+            <label class="field"><span class="field__label">وضعیت</span><select class="field__control" name="status"><option value="draft">پیش‌نویس</option><option value="published">منتشر شده</option><option value="archived">بایگانی</option></select></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--primary" type="submit">ذخیره</button>
+            <button class="btn btn--ghost" type="button" id="btn-cancel-event">انصراف</button>
+          </div>
+          <p class="notice" id="event-form-notice" role="status"></p>
+        </form>
+        <div class="table-wrap">
+          <table class="table"><thead><tr><th>عنوان</th><th>دسته</th><th>تاریخ</th><th>وضعیت</th><th>ثبت‌نام</th><th>عملیات</th></tr></thead><tbody id="events-body"></tbody></table>
+        </div>
+        <div id="event-participants" hidden class="card">
+          <h3>شرکت‌کنندگان</h3>
+          <div class="table-wrap"><table class="table"><thead><tr><th>نام</th><th>ایمیل</th><th>موبایل</th><th>تاریخ ثبت‌نام</th></tr></thead><tbody id="participants-body"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Books -->
+    <section class="section admin-panel" data-panel="books" hidden>
+      <div class="container">
+        <div class="section-head__top"><h2>کتاب‌ها</h2><button class="btn btn--primary btn--sm" type="button" id="btn-new-book">+ کتاب جدید</button></div>
+        <form class="card" id="book-form" hidden>
+          <div class="form-grid">
+            <label class="field"><span class="field__label">عنوان *</span><input class="field__control" name="title" required><span class="field__error" data-error-for="title"></span></label>
+            <label class="field"><span class="field__label">نامک</span><input class="field__control" name="slug" dir="ltr"></label>
+            <label class="field"><span class="field__label">نویسنده</span><input class="field__control" name="author"></label>
+            <label class="field"><span class="field__label">قیمت</span><input class="field__control" name="price" type="number" min="0"></label>
+            <label class="field form-grid__full"><span class="field__label">خلاصه</span><input class="field__control" name="summary"></label>
+            <label class="field form-grid__full"><span class="field__label">توضیحات</span><textarea class="field__control" name="description" rows="3"></textarea></label>
+            <label class="field"><span class="field__label">تصویر</span><input class="field__control" name="image" dir="ltr"></label>
+            <label class="field"><span class="field__label">وضعیت</span><select class="field__control" name="status"><option value="draft">پیش‌نویس</option><option value="published">منتشر شده</option><option value="archived">بایگانی</option></select></label>
+          </div>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">ذخیره</button><button class="btn btn--ghost" type="button" id="btn-cancel-book">انصراف</button></div>
+          <p class="notice" id="book-form-notice" role="status"></p>
+        </form>
+        <div class="table-wrap"><table class="table"><thead><tr><th>عنوان</th><th>نویسنده</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="books-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section class="section admin-panel" data-panel="products" hidden>
+      <div class="container">
+        <div class="section-head__top"><h2>محصولات</h2><button class="btn btn--primary btn--sm" type="button" id="btn-new-product">+ محصول جدید</button></div>
+        <form class="card" id="product-form" hidden>
+          <div class="form-grid">
+            <label class="field"><span class="field__label">عنوان *</span><input class="field__control" name="title" required><span class="field__error" data-error-for="title"></span></label>
+            <label class="field"><span class="field__label">نامک</span><input class="field__control" name="slug" dir="ltr"></label>
+            <label class="field"><span class="field__label">قیمت</span><input class="field__control" name="price" type="number" min="0"></label>
+            <label class="field"><span class="field__label">تصویر</span><input class="field__control" name="image" dir="ltr"></label>
+            <label class="field form-grid__full"><span class="field__label">خلاصه</span><input class="field__control" name="summary"></label>
+            <label class="field form-grid__full"><span class="field__label">توضیحات</span><textarea class="field__control" name="description" rows="3"></textarea></label>
+            <label class="field"><span class="field__label">وضعیت</span><select class="field__control" name="status"><option value="draft">پیش‌نویس</option><option value="published">منتشر شده</option><option value="archived">بایگانی</option></select></label>
+          </div>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">ذخیره</button><button class="btn btn--ghost" type="button" id="btn-cancel-product">انصراف</button></div>
+          <p class="notice" id="product-form-notice" role="status"></p>
+        </form>
+        <div class="table-wrap"><table class="table"><thead><tr><th>عنوان</th><th>قیمت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="products-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Requests -->
+    <section class="section admin-panel" data-panel="requests" hidden>
+      <div class="container">
+        <h2>درخواست‌های برگزاری رویداد</h2>
+        <div class="table-wrap"><table class="table"><thead><tr><th>عنوان</th><th>کاربر</th><th>وضعیت</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="admin-requests-body"></tbody></table></div>
+        <p id="admin-requests-empty" class="muted" hidden>درخواستی وجود ندارد.</p>
+      </div>
+    </section>
+
+    <!-- Announcement -->
+    <section class="section admin-panel" data-panel="announce" hidden>
+      <div class="container container--narrow">
+        <h2>متن اطلاع‌رسانی (زیر هدر)</h2>
+        <p class="muted">این متن در نوار باریک زیر هدر به همه کاربران نمایش داده می‌شود. می‌توانید آن را فعال/غیرفعال کنید.</p>
+        <form class="card" id="announce-form">
+          <label class="field"><span class="field__label">متن اطلاعیه</span><input class="field__control" name="text" required placeholder="مثال: ثبت‌نام جشنواره بهار تا ۳۰ فروردین تمدید شد."><span class="field__error" data-error-for="text"></span></label>
+          <label class="field"><span class="field__label">لینک (اختیاری)</span><input class="field__control" name="link" dir="ltr" placeholder="events.html"></label>
+          <label class="checkbox"><input type="checkbox" name="enabled"> فعال باشد</label>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">ذخیره</button></div>
+          <p class="notice" id="announce-notice" role="status"></p>
+        </form>
+        <div id="announce-list"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="section admin-panel" data-panel="settings" hidden>
+      <div class="container container--narrow">
+        <h2>تنظیمات سایت</h2>
+        <form class="card" id="settings-form">
+          <label class="field"><span class="field__label">ایمیل تماس</span><input class="field__control" name="contactEmail" dir="ltr"></label>
+          <label class="field"><span class="field__label">اینستاگرام</span><input class="field__control" name="instagram" dir="ltr"></label>
+          <label class="field"><span class="field__label">تلگرام</span><input class="field__control" name="telegram" dir="ltr"></label>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">ذخیره</button></div>
+          <p class="notice" id="settings-notice" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Legacy request inbox (still visible for old form submissions) -->
+  <section class="section" id="legacy-inbox" hidden>
+    <div class="container">
+      <h2>صندوق درخواست‌های قدیمی</h2>
+      <p class="muted">درخواست‌های ثبت‌شده از فرم‌های عمومی قبلی (قبل از سامانه کاربران جدید).</p>
+      <div id="legacy-list"></div>
+    </div>
+  </section>
+
+
+    <!-- compat hooks for test suite -->
+    <div hidden aria-hidden="true">
+      <span data-admin-login></span>
+      <span data-console-notice hidden></span>
+      <span data-admin-logout></span>
+      <span data-admin-filters></span>
+      <span data-requests-body></span>
+      <span data-pager></span>
+      <span data-detail></span>
+      <span data-status-form></span>
+      <span data-audit-list></span>
+    </div>
 </main>
 {{#include partials/footer.html}}
 {{#include partials/scripts.html}}

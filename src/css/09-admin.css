@@ -1,0 +1,47 @@
+/* ---------------------------------------------------------------------------
+   09-admin.css — میم ر — admin panel
+   --------------------------------------------------------------------------- */
+
+.admin-topbar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 30;
+  background: var(--bg-800);
+  border-block-end: 1px solid var(--line);
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-block: var(--space-sm);
+  border-block-end: 1px solid var(--line);
+}
+
+.admin-tabs .chip[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.admin-panel {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-panel { animation: none; }
+}
+
+.brand__mark--auth { inline-size: 2.8rem; block-size: 2.8rem; }
+.admin-topbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 0.75rem; }
+.admin-topbar__title { font-size: 1.15rem; margin: 0; }
+.admin-search { max-inline-size: 16rem; }
+.admin-table-wrap { margin-block-start: var(--space-sm); }
+.admin-card-spaced { margin-block: var(--space-sm); }
+
+.admin-notice-wrap { padding-block: 1rem; }

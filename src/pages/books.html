@@ -1,0 +1,39 @@
+<!--meta {
+  "path": "books.html",
+  "title": "کتاب‌ها | میم ر — رسانه",
+  "description": "کتابخانه تخصصی میم ر — منابع آموزشی و فرهنگی در حوزه رسانه.",
+  "nav": "books",
+  "script": "books.js"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body>
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="books-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه"><ol class="breadcrumb"><li><a href="index.html">خانه</a></li><li aria-current="page">کتاب‌ها</li></ol></nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">کتابخانه تخصصی</span>
+        <h1 id="books-title">کتاب‌های میم ر</h1>
+        <p class="lead">منابع آموزشی برای فعالان رسانه — از مبانی تا مهارت‌های پیشرفته.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar">
+        <label class="field"><span class="visually-hidden">جستجو</span><input class="field__control" type="search" placeholder="جستجوی کتاب..." data-book-search></label>
+      </div>
+      <div id="books-list" class="grid grid--3"><p class="muted">در حال بارگذاری…</p></div>
+      <div id="books-empty" class="empty" hidden>کتابی یافت نشد.</div>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

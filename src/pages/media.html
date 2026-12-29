@@ -1,0 +1,65 @@
+<!--meta {
+  "path": "media.html",
+  "title": "رسانه | میم ر",
+  "description": "گالری، ویدیوها و گزارش‌های تصویری میم ر.",
+  "nav": "media",
+  "script": "gallery.js"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body>
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="media-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه"><ol class="breadcrumb"><li><a href="index.html">خانه</a></li><li aria-current="page">رسانه</li></ol></nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">گزارش‌های تصویری</span>
+        <h1 id="media-title">رسانه میم ر</h1>
+        <p class="lead">گالری رویدادها، ویدیوهای آموزشی و گزارش‌های میدانی.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="chip-list" data-gallery-filters>
+        <button class="chip is-active" type="button" data-filter="all">همه</button>
+        <button class="chip" type="button" data-filter="workshop">کارگاه‌ها</button>
+        <button class="chip" type="button" data-filter="festival">جشنواره‌ها</button>
+        <button class="chip" type="button" data-filter="field">میدانی</button>
+      </div>
+      <div id="gallery-grid" class="grid grid--3"></div>
+      <div id="gallery-empty" class="empty" hidden>تصویری با این فیلتر یافت نشد.</div>
+    </div>
+  </section>
+
+  <!-- فائرانه / content sections reused -->
+  <section class="section section--paper" aria-labelledby="video-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="video-title">ویدیوها</h2>
+        <p class="lead">گزارش‌های تصویری و تیزر رویدادها — به‌زودی با محتوای بیشتر به‌روزرسانی می‌شود.</p>
+      </div>
+      <div class="grid grid--2">
+        <div class="card">
+          <h3>تیزر جشنواره میم‌رسانه</h3>
+          <p class="card__text">روایتی کوتاه از شور و هیجان رقابت هسته‌های رسانه‌ای.</p>
+          <span class="tag">به‌زودی</span>
+        </div>
+        <div class="card">
+          <h3>گزارش کارگاه انسان‌رسانه</h3>
+          <p class="card__text">نگاهی به پشت صحنه آموزش و تمرین روایت در مساجد.</p>
+          <span class="tag">به‌زودی</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

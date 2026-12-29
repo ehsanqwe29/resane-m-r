@@ -1,0 +1,52 @@
+<!--meta {
+  "path": "login.html",
+  "title": "ورود | میم ر — رسانه",
+  "description": "ورود به حساب کاربری میم ر.",
+  "nav": "account",
+  "script": "auth.js",
+  "noindex": true
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body>
+{{#include partials/header.html}}
+<main id="main">
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="auth-card">
+        <div class="auth-card__head">
+          <span class="brand__mark" aria-hidden="true">م</span>
+          <h1>ورود به میم ر</h1>
+          <p class="muted">برای ثبت‌نام در رویدادها و پیگیری درخواست‌ها وارد شوید.</p>
+        </div>
+
+        <form class="form" id="login-form" novalidate>
+          <label class="field">
+            <span class="field__label">ایمیل یا شماره موبایل</span>
+            <input class="field__control" type="text" name="identifier" required autocomplete="username" dir="ltr" placeholder="example@mail.com / 09123456789">
+            <span class="field__error" data-error-for="identifier"></span>
+          </label>
+          <label class="field">
+            <span class="field__label">رمز عبور</span>
+            <input class="field__control" type="password" name="password" required autocomplete="current-password" dir="ltr">
+            <span class="field__error" data-error-for="password"></span>
+          </label>
+          <p class="notice" id="login-notice" role="status" aria-live="polite"></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit" data-submit>ورود</button>
+          <p class="form-note">حساب ندارید؟ <a href="register.html">ثبت‌نام کنید</a></p>
+        </form>
+
+        <div class="auth-card__demo">
+          <p class="form-note">حساب مدیر آزمایشی: <code dir="ltr">admin@mim-r.ir</code> / <code dir="ltr">Admin12345!</code></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!--meta {
+  "path": "account.html",
+  "title": "حساب کاربری | میم ر — رسانه",
+  "description": "حساب کاربری میم ر — مشاهده ثبت‌نام‌ها و درخواست‌ها.",
+  "nav": "account",
+  "script": "account.js",
+  "noindex": true
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body>
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="account-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه"><ol class="breadcrumb"><li><a href="index.html">خانه</a></li><li aria-current="page">حساب کاربری</li></ol></nav>
+      <div class="page-head__inner">
+        <h1 id="account-title">حساب کاربری</h1>
+        <p class="lead" id="account-welcome">در حال بارگذاری…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div id="account-loading" class="muted">در حال بارگذاری اطلاعات…</div>
+      <div id="account-content" hidden>
+
+        <!-- Profile -->
+        <div class="card">
+          <div class="section-head">
+            <h2>اطلاعات شخصی</h2>
+            <button class="btn btn--ghost btn--sm" type="button" id="btn-edit-profile">ویرایش</button>
+          </div>
+          <dl class="detail-list" id="profile-details"></dl>
+          <form class="form" id="profile-form" hidden novalidate>
+            <div class="form-grid">
+              <label class="field"><span class="field__label">نام و نام خانوادگی</span><input class="field__control" name="fullName" required><span class="field__error" data-error-for="fullName"></span></label>
+              <label class="field"><span class="field__label">ایمیل</span><input class="field__control" name="email" type="email" dir="ltr"><span class="field__error" data-error-for="email"></span></label>
+            </div>
+            <div class="btn-row"><button class="btn btn--primary" type="submit">ذخیره</button><button class="btn btn--ghost" type="button" id="btn-cancel-edit">انصراف</button></div>
+            <p class="notice" id="profile-notice" role="status"></p>
+          </form>
+          <div class="btn-row"><button class="btn btn--outline btn--sm" type="button" id="btn-logout">خروج از حساب</button></div>
+        </div>
+
+        <!-- Registrations -->
+        <h2>رویدادهای ثبت‌نام‌شده</h2>
+        <div id="account-registrations" class="grid grid--2"></div>
+        <p id="account-regs-empty" class="muted" hidden>هنوز در رویدادی ثبت‌نام نکرده‌اید. <a href="events.html">مشاهده رویدادها</a></p>
+
+        <!-- Requests -->
+        <h2>درخواست‌های برگزاری</h2>
+        <div id="account-requests" class="stack"></div>
+        <p id="account-reqs-empty" class="muted" hidden>درخواستی ثبت نکرده‌اید.</p>
+        <div><a class="btn btn--primary btn--sm" href="mim-request.html">ثبت درخواست جدید</a></div>
+
+      </div>
+      <div id="account-guest" hidden class="empty">
+        <p class="empty__title">وارد نشده‌اید</p>
+        <p>برای مشاهده حساب کاربری وارد شوید.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="login.html">ورود</a><a class="btn btn--outline" href="register.html">ثبت‌نام</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

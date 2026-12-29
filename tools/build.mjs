@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Resane123 static build.
+ * ميم ر static build.
  *
  * The site is plain HTML/CSS/JS: no framework, no runtime dependency, deployable to any
  * static host (Liara, nginx, or the IranServer VPS described in docs/DEPLOY-IRANSERVER.md).
@@ -26,7 +26,7 @@ const outArg = args.indexOf("--out");
 const OUT = outArg >= 0 ? path.resolve(args[outArg + 1]) : ROOT;
 const STRICT = args.includes("--strict");
 
-const CSS_ORDER = ["01-tokens.css", "02-base.css", "03-layout.css", "04-components.css", "05-pages.css", "06-home.css", "07-polish.css", "08-inner.css"];
+const CSS_ORDER = ["01-tokens.css", "02-base.css", "03-layout.css", "04-components.css", "05-pages.css", "06-home.css", "07-polish.css", "08-inner.css", "09-admin.css"];
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -121,7 +121,7 @@ if (STRICT && !festivalBaseUrl) throw new Error("--strict requires FESTIVAL_BASE
 
 await mkdir(path.join(OUT, "assets/css"), { recursive: true });
 const css = minifyCss(
-  `/* Resane123 — built ${new Date().toISOString().slice(0, 10)} from src/css/*.css */\n` +
+  `/* ميم ر — built ${new Date().toISOString().slice(0, 10)} from src/css/*.css */\n` +
     (await Promise.all(CSS_ORDER.map((name) => readSrc("css", name)))).join("\n"),
 );
 const cssVersion = hash(css);

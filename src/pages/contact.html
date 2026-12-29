@@ -1,0 +1,67 @@
+<!--meta {
+  "path": "contact.html",
+  "title": "تماس با ما | میم ر — رسانه",
+  "description": "ارتباط با مجموعه فرهنگی میم ر — درخواست برگزاری رویداد و همکاری.",
+  "nav": "contact"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body>
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="contact-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه"><ol class="breadcrumb"><li><a href="index.html">خانه</a></li><li aria-current="page">تماس با ما</li></ol></nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">با ما در ارتباط باشید</span>
+        <h1 id="contact-title">تماس با میم ر</h1>
+        <p class="lead">برای همکاری، میزبانی رویداد یا دریافت اطلاعات دوره‌ها پیام دهید.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="stack">
+          <div class="card">
+            <h2>راه‌های ارتباطی</h2>
+            <div class="footer-contact">
+              <span class="footer-contact__row"><svg class="icon"><use href="#icon-phone"></use></svg><a href="tel:{{site.contact.phoneHref}}" dir="ltr">{{site.contact.phone}}</a><span> — دفتر مرکزی</span></span>
+              <span class="footer-contact__row"><svg class="icon"><use href="#icon-message"></use></svg><a href="tel:{{site.contact.mobileHref}}" dir="ltr">{{site.contact.mobile}}</a><span> — هماهنگی</span></span>
+              <span class="footer-contact__row"><svg class="icon"><use href="#icon-pin"></use></svg><span>{{site.contact.address}}</span></span>
+              <span class="footer-contact__row"><svg class="icon"><use href="#icon-clock"></use></svg><span>{{site.contact.hours}}</span></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>درخواست برگزاری رویداد</h2>
+            <p class="card__text">اگر از طرف یک سازمان، مسجد، مدرسه یا شرکت برای برگزاری رویداد درخواست دارید:</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="mim-request.html">فرم درخواست رویداد</a>
+              <a class="btn btn--outline" href="events.html">مشاهده رویدادها</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>پیام مستقیم</h2>
+          <form class="form" data-api-form data-kind="contact-message" novalidate>
+            <label class="field"><span class="field__label">نام و نام خانوادگی</span><input class="field__control" type="text" name="fullName" required autocomplete="name"><span class="field__error" data-error-for="fullName"></span></label>
+            <label class="field"><span class="field__label">شماره همراه</span><input class="field__control" type="tel" name="mobile" inputmode="numeric" required dir="ltr"><span class="field__error" data-error-for="mobile"></span></label>
+            <label class="field"><span class="field__label">پیام</span><textarea class="field__control" name="message" rows="4" required placeholder="پیام خود را بنویسید..."></textarea><span class="field__error" data-error-for="message"></span></label>
+            <button class="btn btn--primary" type="submit" data-submit>ارسال پیام</button>
+            <p class="notice" data-form-notice role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>

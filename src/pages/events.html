@@ -1,0 +1,68 @@
+<!--meta {
+  "path": "events.html",
+  "title": "رویدادها | میم ر — رسانه",
+  "description": "رویدادها، کارگاه‌ها و جشنواره‌های میم ر — ثبت‌نام برخط و پیگیری.",
+  "nav": "events",
+  "script": "events.js"
+}-->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+{{#include partials/head.html}}
+</head>
+<body>
+{{#include partials/header.html}}
+<main id="main">
+  <section class="page-head" aria-labelledby="events-title">
+    <div class="container">
+      <nav aria-label="مسیر صفحه"><ol class="breadcrumb"><li><a href="index.html">خانه</a></li><li aria-current="page">رویدادها</li></ol></nav>
+      <div class="page-head__inner">
+        <span class="eyebrow">یادگیری، رقابت، شبکه‌سازی</span>
+        <h1 id="events-title">رویدادهای میم ر</h1>
+        <p class="lead">کارگاه‌های تخصصی، جشنواره‌ها و رویدادهای میم‌رسانه — برای ثبت‌نام وارد حساب کاربری خود شوید.</p>
+        <div class="page-head__actions">
+          <a class="btn btn--primary" href="login.html" data-auth-cta>ورود / ثبت‌نام</a>
+          <a class="btn btn--outline" href="contact.html">درخواست برگزاری</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="filter-title">
+    <div class="container">
+      <h2 class="visually-hidden" id="filter-title">فیلتر رویدادها</h2>
+      <div class="filter-bar">
+        <div class="chip-list" data-event-filters>
+          <button class="chip is-active" type="button" data-filter="all">همه</button>
+          <button class="chip" type="button" data-filter="workshop">کارگاه</button>
+          <button class="chip" type="button" data-filter="festival">جشنواره</button>
+          <button class="chip" type="button" data-filter="general">عمومی</button>
+        </div>
+        <label class="field">
+          <span class="visually-hidden">جستجو</span>
+          <input class="field__control" type="search" placeholder="جستجوی رویداد..." data-event-search>
+        </label>
+      </div>
+
+      <div id="events-list" class="grid grid--3">
+        <p class="muted">در حال بارگذاری رویدادها…</p>
+      </div>
+      <p id="events-empty" class="empty" hidden>رویدادی با این فیلتر یافت نشد.</p>
+    </div>
+  </section>
+
+  <!-- Event detail modal -->
+  <dialog id="event-dialog" aria-labelledby="event-dialog-title">
+    <div class="dialog__panel">
+      <div class="dialog__head">
+        <h2 id="event-dialog-title"></h2>
+        <button class="dialog__close" type="button" data-close-dialog aria-label="بستن"><svg class="icon"><use href="#icon-close"></use></svg></button>
+      </div>
+      <div id="event-dialog-body"></div>
+    </div>
+  </dialog>
+</main>
+{{#include partials/footer.html}}
+{{#include partials/scripts.html}}
+</body>
+</html>
