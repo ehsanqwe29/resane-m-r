@@ -1,0 +1,48 @@
+/* ---------------------------------------------------------------------------
+   07-polish.css — cross-page touch and legibility pass
+   Hit areas reach 44px on touch layouts (WCAG 2.5.5), the smallest labels
+   reach 12px, and inline links get a comfortable tap height in running text.
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 63.99rem) {
+  .btn,
+  .chip,
+  .pill,
+  .nav-toggle {
+    min-block-size: 44px;
+  }
+
+  .btn--sm {
+    min-block-size: 42px;
+  }
+
+  .link-arrow {
+    min-block-size: 44px;
+    align-items: center;
+  }
+
+  .hero__scroll {
+    min-block-size: 44px;
+    padding-inline: 0.25rem;
+  }
+}
+
+.tag,
+.pill,
+.memorial-card__role,
+.field__optional {
+  font-size: max(0.78rem, 12px);
+}
+
+.bottom-nav__link {
+  font-size: max(0.74rem, 12px);
+}
+
+.filter-result,
+.form-note {
+  font-size: max(0.85rem, 13px);
+}
+
+.brand__tag {
+  font-size: max(0.72rem, 12px);
+}

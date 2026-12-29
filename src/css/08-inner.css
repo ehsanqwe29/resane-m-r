@@ -1,0 +1,199 @@
+/* ---------------------------------------------------------------------------
+   08-inner.css — shared system for inner pages
+   Page headers, forms, navigation and footer hit areas, and the typographic
+   book cover (used instead of a third-party press photograph).
+   --------------------------------------------------------------------------- */
+
+/* --- page header ------------------------------------------------------------- */
+
+.page-head {
+  position: relative;
+  padding-block: clamp(2.6rem, 6vw, 4.8rem) clamp(2.2rem, 4.5vw, 3.6rem);
+  border-block-end: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--sand-100), var(--sand-50));
+}
+
+.page-head::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 3px;
+  background: linear-gradient(90deg, var(--green-700), var(--gold-500) 55%, transparent);
+  opacity: 0.85;
+}
+
+.page-head h1 {
+  max-inline-size: 18em;
+  font-size: clamp(1.9rem, 1.2rem + 3vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.page-head .lead {
+  max-inline-size: 42rem;
+  margin-block-start: 1rem;
+  line-height: 2;
+}
+
+/* --- section introductions ----------------------------------------------------- */
+
+.section-head .eyebrow {
+  letter-spacing: 0.01em;
+}
+
+.section-head h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* --- cards: quiet hover for every card on inner pages ----------------------------- */
+
+.card,
+.book-card,
+.gallery-item,
+.festival-card,
+.workshop-card {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.5s ease;
+}
+
+@media (hover: hover) and (min-width: 48rem) {
+  .gallery-item:hover,
+  .festival-card:hover,
+  .workshop-card:hover,
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* --- book cover (typographic; replaces a third-party press image) ----------------- */
+
+.book-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  inline-size: 100%;
+  aspect-ratio: 520 / 347;
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+  border-radius: var(--radius-md);
+  color: #fff;
+  background:
+    linear-gradient(160deg, var(--green-800), var(--green-950));
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.book-cover::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: -18%;
+  inset-block-start: -30%;
+  inline-size: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  box-shadow: 0 0 0 26px rgba(201, 162, 39, 0.05);
+}
+
+.book-cover__eyebrow {
+  position: relative;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-200);
+}
+
+.book-cover__title {
+  position: relative;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.book-cover__line {
+  position: relative;
+  inline-size: 3rem;
+  block-size: 2px;
+  background: var(--gold-500);
+}
+
+/* --- navigation and footer: larger hit areas without changing the look ---------------- */
+
+.primary-nav__link {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-links a,
+.footer-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.footer-links a {
+  padding-inline: 0.2rem;
+}
+
+@media (max-width: 63.99rem) {
+  .footer-links a,
+  .footer-contact a {
+    min-block-size: 44px;
+  }
+}
+
+/* --- forms ------------------------------------------------------------------------ */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="search"]),
+select,
+textarea {
+  font: inherit;
+}
+
+.checkbox {
+  min-block-size: 44px;
+  align-items: center;
+  padding-block: 0.35rem;
+  cursor: pointer;
+}
+
+.checkbox input {
+  accent-color: var(--green-700);
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  flex: none;
+  margin-block-start: 0;
+}
+
+.checkbox:focus-within {
+  outline: 2px solid var(--green-600);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+@media (max-width: 63.99rem) {
+  .field__control {
+    min-block-size: 3.2rem;
+  }
+}
+
+/* --- empty states and notices ----------------------------------------------------- */
+
+.gallery-notice,
+.empty {
+  border-radius: var(--radius-lg);
+}
+
+/* --- inner pages: body rhythm ------------------------------------------------------- */
+
+main section + section {
+  scroll-margin-block-start: calc(var(--header-h) + 1rem);
+}

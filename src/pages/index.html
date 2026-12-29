@@ -3,7 +3,7 @@
   "title": "گروه جهادی رسانه تراز انقلاب اسلامی | تربیت انسان‌رسانه",
   "description": "قرارگاه مردمی تربیت انسان‌رسانه: کارگاه‌های تخصصی رسانه، رویداد میم‌رسانه و سامانه جشنواره‌ها برای فعالان جهاد تبیین.",
   "nav": "home",
-  "script": "festivals.js",
+  "script": "home.js",
   "priority": "1.0"
 }-->
 <!doctype html>
@@ -11,47 +11,50 @@
 <head>
 {{#include partials/head.html}}
 </head>
-<body data-whatsapp="{{site.contact.whatsapp}}">
+<body class="page-home" data-whatsapp="{{site.contact.whatsapp}}">
 {{#include partials/header.html}}
 <main id="main">
+
+  <!-- 1 · Cinematic hero -->
   <section class="hero" aria-labelledby="hero-title">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <span class="eyebrow">قرارگاه مردمی رسانه · جهاد تبیین</span>
-        <h1 class="hero__title" id="hero-title">
-          برای تحقق <em>رسانه تراز انقلاب اسلامی</em>، به نفر نیاز داریم نه اثر!
-        </h1>
-        <p class="hero__lead">
-          ما از مساجد و مجامع مردمی آغاز کرده‌ایم: کشف، تربیت و شبکه‌سازی انسان‌رسانه‌هایی که با قلم، دوربین و
-          روایت درست، پرچم‌دار جبهه حق باشند.
-        </p>
-        <div class="hero__actions">
-          <a class="btn btn--primary btn--lg" href="{{festivalUrl:/festivals}}" data-festival-path="/festivals">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trophy"></use></svg>
-            <span>ورود به سامانه جشنواره‌ها</span>
-          </a>
-          <a class="btn btn--outline btn--lg" href="workshops.html">مشاهده کارگاه‌ها</a>
-        </div>
-        <ul class="hero__trust">
-          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg> ثبت‌نام و ارسال اثر برخط</li>
-          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg> داوری تخصصی، در جشنواره‌های حساس داوری کور</li>
-          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-users"></use></svg> همراهی هسته‌های رسانه‌ای محلات</li>
-        </ul>
+    <div class="hero__media">
+      <picture>
+        <source type="image/webp" srcset="assets/images/home/hero-1200.webp 1200w, assets/images/home/hero-2400.webp 2400w" sizes="100vw">
+        <img src="assets/images/home/hero-2400.webp" width="2400" height="1680" fetchpriority="high" decoding="async" data-parallax-layer
+          alt="نمایی سینمایی و سیاه‌وسفید از لنز و بدنه دوربین عکاسی روی سطحی چوبی">
+      </picture>
+    </div>
+    <div class="hero__veil" aria-hidden="true"></div>
+    <div class="container hero__content">
+      <p class="hero__kicker">قرارگاه مردمی رسانه · جهاد تبیین</p>
+      <h1 class="hero__title" id="hero-title">
+        <span class="hero__line"><span>برای تحقق</span></span>
+        <span class="hero__line"><span><em>رسانه تراز انقلاب اسلامی</em>،</span></span>
+        <span class="hero__line"><span>به نفر نیاز داریم نه اثر!</span></span>
+      </h1>
+      <p class="hero__lead">
+        ما از مساجد و مجامع مردمی آغاز کرده‌ایم: کشف، تربیت و شبکه‌سازی انسان‌رسانه‌هایی که با قلم، دوربین و
+        روایت درست، پرچم‌دار جبهه حق باشند.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--gold btn--lg" href="{{festivalUrl:/festivals}}" data-festival-path="/festivals">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trophy"></use></svg>
+          <span>ورود به سامانه جشنواره‌ها</span>
+        </a>
+        <a class="btn btn--outline btn--lg" href="workshops.html">مشاهده کارگاه‌ها</a>
       </div>
-      <div class="hero__visual">
-        <picture>
-          <source media="(min-width: 48rem)" srcset="assets/images/hero-media-1024.webp" type="image/webp">
-          <img src="assets/images/hero-media-640.webp" width="1024" height="1024" fetchpriority="high"
-            alt="تصویرسازی از دستی که رسانه، قلم و دوربین را در فضایی سبز و روشن نگه داشته است">
-        </picture>
-        <div class="hero__badge">
-          <strong>سامانه اختصاصی جشنواره‌ها</strong>
-          <span>ثبت‌نام، ارسال اثر و پیگیری داوری در یک سامانه یکپارچه</span>
-        </div>
+    </div>
+    <div class="hero__meta">
+      <div class="container hero__meta-inner">
+        <a class="hero__scroll" href="#intro">
+          <span class="hero__scroll-line" aria-hidden="true"></span>
+          <span>ادامه مطلب</span>
+        </a>
       </div>
     </div>
   </section>
 
+  <!-- 2 · Manifesto ticker -->
   <div class="container section--tight">
     <div class="ticker" aria-label="شعارهای قرارگاه">
       <span class="ticker__label">خط رسانه</span>
@@ -70,9 +73,43 @@
     </div>
   </div>
 
-  <section class="section section--tint" aria-labelledby="pillars-title">
+  <!-- 3 · Editorial introduction -->
+  <section class="home-intro" id="intro" aria-labelledby="intro-title">
+    <div class="container home-intro__grid">
+      <div class="js-reveal">
+        <span class="eyebrow">قرارگاه مردمی رسانه</span>
+        <h2 class="home-intro__title" id="intro-title">ما از مساجد و مجامع مردمی آغاز کرده‌ایم</h2>
+      </div>
+      <div class="js-reveal js-reveal--delay-1">
+        <p class="home-intro__text">
+          کشف، تربیت و شبکه‌سازی انسان‌رسانه‌هایی که با قلم، دوربین و روایت درست، پرچم‌دار جبهه حق باشند. هر
+          انسان‌رسانه از پایگاه، کانون یا محله‌ای برمی‌خیزد که در آن زندگی می‌کند.
+        </p>
+        <div class="home-intro__links">
+          <a class="btn btn--primary" href="dibacheh.html">دیباچه و مرام‌نامه</a>
+          <a class="btn btn--outline" href="gallery.html">گالری و گزارش تصویری</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Full-bleed immersive quote -->
+  <section class="home-immersive" aria-labelledby="quote-title">
+    <img class="home-immersive__photo" src="assets/images/home/traffic-1125.webp" width="1125" height="750"
+      loading="lazy" decoding="async" data-parallax-layer alt="" aria-hidden="true">
+    <div class="container home-immersive__inner js-reveal">
+      <span class="home-immersive__mark" aria-hidden="true">“</span>
+      <blockquote>
+        <p id="quote-title">باید <span class="tag-word">#انسان_رسانه‌ها</span> از مساجد و مجامع انقلابی مردم‌پایه رشد کنند و وارد عرصه رسمی رسانه‌ای شوند تا <span class="tag-word">#رسانه_تراز_انقلاب_اسلامی</span> محقق شود.</p>
+        <cite>راهبرد بنیادین گروه جهادی رسانه تراز انقلاب اسلامی</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- 5 · Four strategic pillars -->
+  <section class="section home-pillars" aria-labelledby="pillars-title">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head js-reveal">
         <span class="eyebrow">محورهای راهبردی</span>
         <div class="section-head__top">
           <div class="section-head__title">
@@ -84,24 +121,24 @@
           </a>
         </div>
       </div>
-      <ul class="grid grid--4">
-        <li class="card card--accent js-reveal">
+      <ul class="home-pillars__grid">
+        <li class="card home-pillar js-reveal">
           <span class="card__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-cap"></use></svg></span>
           <h3 class="card__title">تربیت انسان‌رسانه</h3>
           <p class="card__text">کشف، پرورش و شبکه‌سازی جوانان دغدغه‌مند از خاستگاه مساجد، پایگاه‌ها و کانون‌های مردمی.</p>
         </li>
-        <li class="card card--accent js-reveal">
+        <li class="card home-pillar js-reveal js-reveal--delay-1">
           <span class="card__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clapper"></use></svg></span>
           <h3 class="card__title">کارگاه‌های تخصصی</h3>
           <p class="card__text">مهارت‌افزایی کاربردی در تولید محتوای هوشمند، تدوین، سواد رسانه‌ای، خبرنگاری میدانی و روایت.</p>
         </li>
-        <li class="card card--accent card--rose js-reveal">
-          <span class="card__icon card__icon--rose"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sparkles"></use></svg></span>
+        <li class="card home-pillar js-reveal js-reveal--delay-2">
+          <span class="card__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sparkles"></use></svg></span>
           <h3 class="card__title">رویداد میم‌رسانه</h3>
           <p class="card__text">برپایی رقابت‌ها و رویدادهای شتاب‌دهی میدانی برای تبدیل ایده‌های ناب به جریان فرهنگی ماندگار.</p>
         </li>
-        <li class="card card--accent card--gold js-reveal">
-          <span class="card__icon card__icon--gold"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trophy"></use></svg></span>
+        <li class="card home-pillar js-reveal js-reveal--delay-3">
+          <span class="card__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trophy"></use></svg></span>
           <h3 class="card__title">سامانه جشنواره‌ها</h3>
           <p class="card__text">ثبت‌نام، ارسال اثر، بررسی دبیرخانه و داوری تخصصی در یک پلتفرم یکپارچه با پشتیبانی کامل فارسی.</p>
         </li>
@@ -109,16 +146,21 @@
     </div>
   </section>
 
-  <section class="section section--tight" aria-labelledby="stats-title">
+  <!-- 6 · Impact in numbers -->
+  <section class="home-stats" aria-labelledby="stats-title">
     <div class="container">
       <h2 class="visually-hidden" id="stats-title">آمار فعالیت قرارگاه</h2>
-      <ul class="stat-grid">{{render.stats}}</ul>
+      <ul class="stat-grid js-reveal">{{render.stats}}</ul>
     </div>
   </section>
 
-  <section class="festival-band" aria-labelledby="festival-title">
+  <!-- 7 · Festival platform -->
+  <section class="home-festival" aria-labelledby="festival-title">
+    <div class="ph" aria-hidden="true">
+      <img src="assets/images/home/lens-2000.webp" width="2000" height="1333" loading="lazy" decoding="async" alt="">
+    </div>
     <div class="container">
-      <div class="festival-intro">
+      <div class="home-festival__intro js-reveal">
         <span class="eyebrow">سامانه جشنواره‌ها</span>
         <h2 id="festival-title">از فراخوان تا داوری، در یک سامانه</h2>
         <p class="lead">
@@ -126,8 +168,8 @@
           داوری تخصصی و اعلام نتایج. از همین‌جا وارد سامانه شوید.
         </p>
       </div>
-      <div class="festival-cards">{{render.festivalCardsCompact}}</div>
-      <div class="festival-cta-panel">
+      <div class="festival-cards js-reveal">{{render.festivalCardsCompact}}</div>
+      <div class="glass home-festival__cta js-reveal">
         <div>
           <h3>راهنمای کامل مشارکت</h3>
           <p>شرایط بخش‌ها، مدارک لازم و گام‌های ارسال اثر را در صفحه سامانه جشنواره‌ها ببینید.</p>
@@ -143,9 +185,10 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="workshops-title">
+  <!-- 8 · Workshops -->
+  <section class="section home-workshops" aria-labelledby="workshops-title">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head js-reveal">
         <span class="eyebrow">آموزش</span>
         <div class="section-head__top">
           <div class="section-head__title">
@@ -161,9 +204,10 @@
     </div>
   </section>
 
-  <section class="section section--paper" aria-labelledby="library-title">
+  <!-- 9 · Library -->
+  <section class="section section--paper home-library" aria-labelledby="library-title">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head js-reveal">
         <span class="eyebrow">کتابخانه</span>
         <div class="section-head__top">
           <div class="section-head__title">
@@ -176,10 +220,9 @@
         </div>
       </div>
       <div class="grid grid--2">
-        <article class="book-card">
+        <article class="book-card js-reveal">
           <div class="book-card__cover">
-            <img src="assets/images/book-zist-resanei.webp" width="520" height="347" loading="lazy" decoding="async"
-              alt="جلد کتاب زیست رسانه‌ای">
+            <span class="book-cover" role="img" aria-label="جلد کتاب زیست رسانه‌ای"><span class="book-cover__eyebrow">کتاب</span><span class="book-cover__title">زیست<br>رسانه‌ای</span><span class="book-cover__line" aria-hidden="true"></span></span>
           </div>
           <div class="book-card__body">
             <span class="tag">کتاب</span>
@@ -193,7 +236,7 @@
             </div>
           </div>
         </article>
-        <article class="card">
+        <article class="card js-reveal js-reveal--delay-1">
           <span class="card__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-play"></use></svg></span>
           <h3 class="card__title">فیلم‌های ضبط‌شده دوره‌ها</h3>
           <p class="card__text">
@@ -209,18 +252,26 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="quote-title">
-    <div class="container">
-      <div class="quote-band js-reveal">
-        <p id="quote-title">باید #انسان_رسانه‌ها از مساجد و مجامع انقلابی مردم‌پایه رشد کنند و وارد عرصه رسمی رسانه‌ای شوند تا #رسانه_تراز_انقلاب_اسلامی محقق شود.</p>
-        <cite>راهبرد بنیادین گروه جهادی رسانه تراز انقلاب اسلامی</cite>
+  <!-- 10 · Audience -->
+  <section class="home-audience" aria-labelledby="audience-title">
+    <div class="container home-audience__grid">
+      <div class="js-reveal">
+        <span class="eyebrow">مخاطبان</span>
+        <h2 class="home-audience__title" id="audience-title">با چه کسانی کار می‌کنیم</h2>
       </div>
+      <ul class="home-audience__list">
+        <li class="js-reveal">مساجد و تشکل‌های مردمی</li>
+        <li class="js-reveal js-reveal--delay-1">مدارس و مراکز آموزشی</li>
+        <li class="js-reveal js-reveal--delay-2">ادارات و نهادهای فرهنگی</li>
+        <li class="js-reveal js-reveal--delay-3">هسته‌های دانشجویی و بانوان رسانه</li>
+      </ul>
     </div>
   </section>
 
-  <section class="section section--tight" aria-labelledby="contact-title">
+  <!-- 11 · Closing call to action -->
+  <section class="home-cta" aria-labelledby="contact-title">
     <div class="container">
-      <div class="cta-panel">
+      <div class="cta-panel js-reveal">
         <div>
           <h2 id="contact-title">می‌خواهید در این مسیر هم‌سنگر ما باشید؟</h2>
           <p>
