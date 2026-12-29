@@ -26,7 +26,7 @@ const outArg = args.indexOf("--out");
 const OUT = outArg >= 0 ? path.resolve(args[outArg + 1]) : ROOT;
 const STRICT = args.includes("--strict");
 
-const CSS_ORDER = ["01-tokens.css", "02-base.css", "03-layout.css", "04-components.css", "05-pages.css", "06-home.css", "07-polish.css"];
+const CSS_ORDER = ["01-tokens.css", "02-base.css", "03-layout.css", "04-components.css", "05-pages.css", "06-home.css", "07-polish.css", "08-inner.css"];
 
 /* ------------------------------------------------------------------ helpers */
 
