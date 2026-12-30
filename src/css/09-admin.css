@@ -6,7 +6,7 @@
   position: sticky;
   top: var(--header-h);
   z-index: 30;
-  background: var(--bg-800);
+  background: #fff;
   border-block-end: 1px solid var(--line);
 }
 
@@ -19,9 +19,9 @@
 }
 
 .admin-tabs .chip[aria-selected="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--text-on-accent);
+  background: var(--green-800);
+  border-color: var(--green-800);
+  color: #fff;
 }
 
 .admin-panel {

@@ -30,7 +30,7 @@
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--accent);
+  color: var(--green-700);
 }
 
 .hero-minimal__kicker::before {
@@ -38,7 +38,7 @@
   inline-size: 1.5rem;
   block-size: 2px;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--green-600);
   opacity: 0.6;
 }
 
@@ -106,18 +106,34 @@
   inline-size: 10rem;
   block-size: 10rem;
   border-radius: 2rem;
-  background: linear-gradient(135deg, var(--accent), #8a6d1b);
-  color: var(--bg-950);
+  background: linear-gradient(135deg, var(--green-600), var(--green-800));
+  color: #fff;
   font-size: 5rem;
   font-weight: 900;
-  box-shadow: 0 20px 60px rgba(212, 168, 67, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: var(--shadow-brand), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .hero-minimal__glow {
   position: absolute;
   inset: 10%;
-  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(21, 116, 88, 0.22) 0%, transparent 70%);
   filter: blur(20px);
+}
+
+.hero-minimal__media {
+  margin: 0;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--green-50);
+  box-shadow: var(--shadow-lg);
+}
+.hero-minimal__media img {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 62% 42%;
 }
 
 @media (min-width: 64rem) {
@@ -210,7 +226,7 @@
 
 .gateway-card:hover .gateway-card__arrow {
   transform: translateX(-4px);
-  color: var(--accent);
+  color: var(--green-700);
 }
 
 /* --- intro strip ---------------------------------------------------------- */
@@ -218,7 +234,7 @@
 .intro-strip {
   padding-block: clamp(1.75rem, 4vw, 2.5rem);
   border-block-start: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.02);
+  background: linear-gradient(180deg, rgba(223, 240, 233, 0.45), rgba(251, 249, 244, 0));
 }
 
 .intro-strip__inner {
@@ -250,7 +266,7 @@
 .page-home .site-header {
   position: sticky;
   inset-block-start: 0;
-  background: rgba(11, 15, 26, 0.82);
+  background: rgba(251, 249, 244, 0.92);
   backdrop-filter: saturate(1.4) blur(16px);
   border-block-end: 1px solid var(--line);
 }
