@@ -50,3 +50,81 @@
 .brand__tag {
   font-size: max(0.72rem, 12px);
 }
+
+/* ---------------------------------------------------------------------------
+   Unified motion system — every page entrance, reveal and chrome
+   interaction in the site is driven from here + app.js (initReveal):
+   · one emphasized easing curve, 160–450ms, transform/opacity only
+   · above-the-fold blocks use a CSS load entrance (no JS needed)
+   · below-the-fold blocks use .js-reveal with a sibling stagger
+     (--reveal-delay, capped in JS); classes are removed after the
+     entrance so hover transitions are never delayed by it
+   · everything is disabled under prefers-reduced-motion
+   --------------------------------------------------------------------------- */
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes chrome-link-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* page entrance: hero / page-head children rise in with a short stagger */
+.page-head__inner > *,
+.hero-minimal__content > * {
+  animation: rise-in var(--dur-3) var(--ease-emphasized) backwards;
+}
+.page-head__inner > *:nth-child(2),
+.hero-minimal__content > *:nth-child(2) { animation-delay: 60ms; }
+.page-head__inner > *:nth-child(3),
+.hero-minimal__content > *:nth-child(3) { animation-delay: 120ms; }
+.page-head__inner > *:nth-child(4),
+.hero-minimal__content > *:nth-child(4) { animation-delay: 180ms; }
+.page-head__inner > *:nth-child(n + 5),
+.hero-minimal__content > *:nth-child(n + 5) { animation-delay: 220ms; }
+.hero-minimal__media {
+  animation: rise-in var(--dur-3) var(--ease-emphasized) 140ms backwards;
+}
+.auth-card { animation: rise-in var(--dur-3) var(--ease-emphasized) backwards; }
+
+/* desktop nav items fade in once on load, left-to-right in reading order */
+@media (min-width: 80rem) {
+  .primary-nav__link { animation: chrome-link-in var(--dur-2) var(--ease-emphasized) backwards; }
+  .primary-nav__list > li:nth-child(1) .primary-nav__link { animation-delay: 30ms; }
+  .primary-nav__list > li:nth-child(2) .primary-nav__link { animation-delay: 70ms; }
+  .primary-nav__list > li:nth-child(3) .primary-nav__link { animation-delay: 110ms; }
+  .primary-nav__list > li:nth-child(4) .primary-nav__link { animation-delay: 150ms; }
+  .primary-nav__list > li:nth-child(5) .primary-nav__link { animation-delay: 190ms; }
+  .primary-nav__list > li:nth-child(6) .primary-nav__link { animation-delay: 230ms; }
+  .primary-nav__list > li:nth-child(7) .primary-nav__link { animation-delay: 270ms; }
+  .primary-nav__list > li:nth-child(8) .primary-nav__link { animation-delay: 310ms; }
+}
+
+/* drawer links cascade in every time the menu opens */
+.drawer[data-open="true"] .drawer__link {
+  animation: rise-in var(--dur-2) var(--ease-emphasized) backwards;
+}
+.drawer[data-open="true"] .drawer__nav > a:nth-child(2) { animation-delay: 40ms; }
+.drawer[data-open="true"] .drawer__nav > a:nth-child(3) { animation-delay: 80ms; }
+.drawer[data-open="true"] .drawer__nav > a:nth-child(4) { animation-delay: 120ms; }
+.drawer[data-open="true"] .drawer__nav > a:nth-child(5) { animation-delay: 160ms; }
+.drawer[data-open="true"] .drawer__nav > a:nth-child(6) { animation-delay: 200ms; }
+.drawer[data-open="true"] .drawer__nav > a:nth-child(7) { animation-delay: 240ms; }
+.drawer[data-open="true"] .drawer__nav > a:nth-child(8) { animation-delay: 280ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-head__inner > *,
+  .hero-minimal__content > *,
+  .hero-minimal__media,
+  .auth-card,
+  .primary-nav__link,
+  .drawer[data-open="true"] .drawer__link {
+    animation: none;
+  }
+}
+
+@media print {
+  .js .js-reveal { opacity: 1 !important; transform: none !important; }
+}

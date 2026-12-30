@@ -115,33 +115,124 @@ export function toast(message, variant = "info") {
   item.textContent = message;
   toastRegion.append(item);
   window.setTimeout(() => {
-    item.remove();
+    item.classList.add("is-leaving");
+    window.setTimeout(() => item.remove(), 280);
   }, variant === "error" ? 8000 : 5000);
 }
 
 /* ------------------------------------------------------------ scroll reveal */
 
+/* Unified scroll reveal: explicit .js-reveal elements plus the shared
+ * card/section blocks of every page are armed with a sibling stagger
+ * (--reveal-delay, 70ms steps capped at 350ms). Dynamically rendered
+ * lists (events, books, workshops…) are picked up by a MutationObserver
+ * scoped to <main>, so filtered re-renders animate the same way.
+ * Classes are removed once the entrance finishes so hover transitions
+ * on the same element are never delayed by the reveal. */
+const REVEAL_SELECTOR =
+  ".js-reveal, .section-head, .card, .event-card, .festival-card, .book-card, .product-card, .gallery-item, .gateway-card, .stat, .step";
+
 function initReveal() {
-  const items = doc.querySelectorAll(".js-reveal");
-  if (!items.length) return;
-  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    items.forEach((el) => el.classList.add("is-visible"));
+  const main = doc.querySelector("main") ?? doc.body;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scrub = (el) => {
+    el.classList.remove("js-reveal", "is-visible");
+    el.style.removeProperty("--reveal-delay");
+  };
+
+  if (!("IntersectionObserver" in window) || reduceMotion) {
+    // No animation wanted/possible: everything is simply visible,
+    // including blocks rendered later by page scripts.
+    const showAll = (root) => {
+      if (root instanceof Element && root.matches?.(REVEAL_SELECTOR)) {
+        root.classList.add("js-reveal", "is-visible");
+      }
+      root.querySelectorAll?.(REVEAL_SELECTOR).forEach((el) => el.classList.add("js-reveal", "is-visible"));
+    };
+    showAll(main);
+    new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) if (node instanceof Element) showAll(node);
+      }
+    }).observe(main, { childList: true, subtree: true });
     return;
   }
+
+  const counts = new Map();
+  const armed = new WeakSet();
+
+  const reveal = (el) => {
+    el.classList.add("is-visible");
+    const delay = Number.parseInt(el.style.getPropertyValue("--reveal-delay"), 10) || 0;
+    window.setTimeout(() => scrub(el), delay + 550);
+  };
+
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
+          reveal(entry.target);
           observer.unobserve(entry.target);
         }
       }
     },
     { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
   );
-  items.forEach((el) => observer.observe(el));
+
+  const arm = (el) => {
+    if (armed.has(el) || el.closest(".site-header, .site-footer, .drawer")) return;
+    armed.add(el);
+    const parent = el.parentElement ?? main;
+    const index = counts.get(parent) ?? 0;
+    counts.set(parent, index + 1);
+    el.classList.add("js-reveal");
+    el.style.setProperty("--reveal-delay", `${Math.min(index * 70, 350)}ms`);
+    observer.observe(el);
+  };
+
+  const collect = (root) => {
+    if (root instanceof Element && root.matches?.(REVEAL_SELECTOR)) arm(root);
+    root.querySelectorAll?.(REVEAL_SELECTOR).forEach(arm);
+  };
+
+  collect(main);
+
+  new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      for (const node of mutation.addedNodes) if (node instanceof Element) collect(node);
+    }
+  }).observe(main, { childList: true, subtree: true });
+
   // Failsafe: never leave content hidden if the observer never fires.
-  window.setTimeout(() => items.forEach((el) => el.classList.add("is-visible")), 2500);
+  window.setTimeout(() => {
+    doc.querySelectorAll(".js-reveal:not(.is-visible)").forEach((el) => {
+      el.classList.add("is-visible");
+      window.setTimeout(() => scrub(el), 600);
+    });
+  }, 2500);
+}
+
+/* --------------------------------------------------------- header shadow */
+
+function initHeaderScroll() {
+  const header = doc.querySelector(".site-header");
+  if (!header) return;
+  let ticking = false;
+  const update = () => {
+    header.classList.toggle("is-scrolled", window.scrollY > 8);
+    ticking = false;
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  update();
 }
 
 /* -------------------------------------------------------------- back to top */
@@ -211,6 +302,7 @@ applyRuntimeConfig();
 function boot() {
   initDrawer();
   initReveal();
+  initHeaderScroll();
   initBackToTop();
   initDemoBadge();
   syncAuthUI();

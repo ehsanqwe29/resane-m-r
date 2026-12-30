@@ -2,8 +2,14 @@
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <p class="footer-brand__name">{{site.name}}</p>
-        <p>{{site.tagline}} — مجموعه‌ای فرهنگی برای تربیت، تولید و روایت در مسیر جهاد تبیین.</p>
+        <div class="footer-brand__head">
+          <span class="brand__mark" aria-hidden="true">{{site.monogram}}</span>
+          <span>
+            <span class="footer-brand__name">{{site.name}}</span>
+            <span class="footer-brand__tag">{{site.tagline}}</span>
+          </span>
+        </div>
+        <p>مجموعه‌ای فرهنگی برای تربیت، تولید و روایت در مسیر جهاد تبیین.</p>
         <div class="cluster">
           <a class="btn btn--on-dark btn--sm" href="about.html">درباره میم ر</a>
           <a class="btn btn--on-dark btn--sm" href="admin.html">
@@ -22,19 +28,19 @@
         <h2>ارتباط با میم ر</h2>
         <div class="footer-contact">
           <span class="footer-contact__row">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg>
+            <span class="footer-contact__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-phone"></use></svg></span>
             <a href="tel:{{site.contact.phoneHref}}" dir="ltr">{{site.contact.phone}}</a>
           </span>
           <span class="footer-contact__row">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-message"></use></svg>
+            <span class="footer-contact__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-message"></use></svg></span>
             <a href="tel:{{site.contact.mobileHref}}" dir="ltr">{{site.contact.mobile}}</a>
           </span>
           <span class="footer-contact__row">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pin"></use></svg>
+            <span class="footer-contact__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-pin"></use></svg></span>
             <span>{{site.contact.address}}</span>
           </span>
           <span class="footer-contact__row">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg>
+            <span class="footer-contact__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-clock"></use></svg></span>
             <span>{{site.contact.hours}}</span>
           </span>
         </div>
@@ -64,7 +70,7 @@
     <div class="footer-bottom">
       <span>© {{page.year}} {{site.name}} — تمامی حقوق محفوظ است.</span>
       <span>روایت درست، برای فردای روشن</span>
-      <button class="btn btn--ghost btn--sm" type="button" data-back-to-top>بازگشت به بالا ↑</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-back-to-top>بازگشت به بالا <span class="footer-top__arrow" aria-hidden="true">↑</span></button>
     </div>
   </div>
 </footer>
