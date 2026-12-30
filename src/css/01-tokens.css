@@ -1,6 +1,9 @@
 /* ---------------------------------------------------------------------------
    01-tokens.css — میم ر — design tokens
-   Dark, premium cultural/media identity. Vazirmatn everywhere.
+   Green identity restored verbatim from dfd9414 (the pre-PR#3 build):
+   deep green #0b3a2e/#157458, rose #c83f76, gold #c9a227, warm sand paper.
+   The legacy --bg-*/--accent/--text-* names from the dark redesign are kept
+   as aliases onto the exact dfd palette so newer components follow along.
    --------------------------------------------------------------------------- */
 
 @font-face {
@@ -39,76 +42,79 @@
 }
 
 :root {
-  /* ── core dark palette ───────────────────────────────────── */
-  --bg-950: #0b0f1a;
-  --bg-900: #111827;
-  --bg-850: #131b2e;
-  --bg-800: #1a2337;
-  --bg-750: #1e2a45;
-  --bg-700: #233454;
-  --bg-card: #162032;
-  --bg-card-hover: #1c2a44;
-  --bg-elevated: #1d2b48;
+  /* ── brand green — exact values from dfd9414 ─────────────────── */
+  --green-950: #05201a;
+  --green-900: #0b3a2e;
+  --green-800: #0f4a39;
+  --green-700: #157458;
+  --green-600: #1a8a68;
+  --green-500: #22a37c;
+  --green-200: #bfe3d5;
+  --green-100: #dff0e9;
+  --green-50: #f1f8f5;
 
-  /* accent — warm amber/gold — restrained use */
-  --accent: #d4a843;
-  --accent-strong: #e8bd5e;
-  --accent-muted: rgba(212, 168, 67, 0.14);
-  --accent-line: rgba(212, 168, 67, 0.22);
-  --accent-glow: rgba(212, 168, 67, 0.18);
+  /* accent — rose (فائرانه / بخش بانوان) — exact dfd9414 values */
+  --rose-700: #7a283e;
+  --rose-600: #982851;
+  --rose-500: #c83f76;
+  --rose-200: #f2d5e0;
+  --rose-100: #fce8f0;
+  --rose-50: #fff7fa;
 
-  /* secondary accent — muted teal for variety */
-  --teal: #2ebfa0;
-  --teal-muted: rgba(46, 191, 160, 0.12);
-  --teal-line: rgba(46, 191, 160, 0.2);
+  /* supporting gold (limited: festival status, demo badge) — dfd9414 */
+  --gold-700: #7a5c12;
+  --gold-600: #a8842a;
+  --gold-500: #c9a227;
+  --gold-200: #f0e2b8;
+  --gold-100: #fbf3d9;
 
-  /* text */
-  --text-primary: #eef2f8;
-  --text-secondary: #a8b4cc;
-  --text-muted: #6b7a99;
-  --text-faint: #4a5673;
-  --text-on-accent: #0b0f1a;
+  /* neutrals — warm paper + green-tinted ink — exact dfd9414 values */
+  --sand-50: #fbf9f4;
+  --sand-100: #f5f1e6;
+  --sand-200: #e8e1d0;
+  --ink-900: #101b17;
+  --ink-800: #1c2a24;
+  --ink-700: #2b3d35;
+  --ink-500: #52645c;
+  --ink-400: #6d7f77;
 
-  /* lines & surfaces */
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.12);
-  --line-accent: rgba(212, 168, 67, 0.15);
+  --surface: #ffffff;
+  --surface-soft: var(--sand-50);
+  --surface-muted: #f3f7f5;
+  --line: rgba(11, 58, 46, 0.12);
+  --line-strong: rgba(11, 58, 46, 0.24);
 
-  /* legacy compat — mapped to new palette */
-  --green-950: #0b0f1a;
-  --green-900: #111827;
-  --green-800: #1a2337;
-  --green-700: #2ebfa0;
-  --green-600: #2ebfa0;
-  --green-500: #3dd4b5;
-  --green-200: rgba(46, 191, 160, 0.18);
-  --green-100: rgba(46, 191, 160, 0.1);
-  --green-50: rgba(46, 191, 160, 0.06);
-  --rose-700: #8b3a52;
-  --rose-600: #b84a6a;
-  --rose-500: #d45a7e;
-  --rose-200: rgba(212, 90, 126, 0.14);
-  --rose-100: rgba(212, 90, 126, 0.08);
-  --rose-50: rgba(212, 90, 126, 0.05);
-  --gold-700: #8a6d1b;
-  --gold-600: #b8962e;
-  --gold-500: #d4a843;
-  --gold-200: rgba(212, 168, 67, 0.22);
-  --gold-100: rgba(212, 168, 67, 0.1);
-  --sand-50: transparent;
-  --sand-100: rgba(255, 255, 255, 0.04);
-  --sand-200: rgba(255, 255, 255, 0.07);
-  --ink-900: var(--text-primary);
-  --ink-800: var(--text-primary);
-  --ink-700: var(--text-secondary);
-  --ink-500: var(--text-muted);
-  --ink-400: var(--text-faint);
+  /* semantic text on dark-green surfaces */
+  --on-dark: #f4f9f6;
+  --on-dark-muted: rgba(233, 244, 238, 0.76);
 
-  --surface: var(--bg-card);
-  --surface-soft: rgba(255, 255, 255, 0.04);
-  --surface-muted: rgba(255, 255, 255, 0.03);
-  --on-dark: var(--text-primary);
-  --on-dark-muted: var(--text-secondary);
+  /* ── compat aliases (dark-redesign names → dfd light-green roles) ── */
+  --bg-950: var(--sand-50);        /* page canvas */
+  --bg-900: var(--sand-100);       /* paper sections */
+  --bg-850: var(--green-50);
+  --bg-800: #ffffff;               /* elevated surfaces: inputs, dialogs, drawer */
+  --bg-750: var(--green-100);
+  --bg-700: var(--green-900);      /* deep panels (always paired with on-dark text) */
+  --bg-card: #ffffff;
+  --bg-card-hover: var(--green-50);
+  --bg-elevated: #ffffff;
+
+  --accent: var(--green-700);
+  --accent-strong: var(--green-800);
+  --accent-muted: rgba(21, 116, 88, 0.1);
+  --accent-line: rgba(11, 58, 46, 0.24);
+  --accent-glow: rgba(21, 116, 88, 0.28);
+
+  --teal: var(--green-600);
+  --teal-muted: rgba(26, 138, 104, 0.12);
+  --teal-line: rgba(26, 138, 104, 0.22);
+
+  --text-primary: var(--ink-900);
+  --text-secondary: var(--ink-700);
+  --text-muted: var(--ink-500);
+  --text-faint: var(--ink-400);
+  --text-on-accent: #ffffff;
+  --line-accent: rgba(21, 116, 88, 0.2);
 
   --radius-xs: 10px;
   --radius-sm: 14px;
@@ -117,12 +123,13 @@
   --radius-xl: 32px;
   --radius-pill: 999px;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.45), 0 8px 16px rgba(0, 0, 0, 0.25);
-  --shadow-brand: 0 8px 24px rgba(212, 168, 67, 0.18);
-  --shadow-rose: 0 8px 24px rgba(180, 60, 90, 0.2);
+  /* dfd9414 shadows (green-tinted, soft on paper) */
+  --shadow-xs: 0 1px 2px rgba(6, 32, 26, 0.06);
+  --shadow-sm: 0 2px 10px -4px rgba(6, 32, 26, 0.14), 0 1px 2px rgba(6, 32, 26, 0.05);
+  --shadow-md: 0 16px 34px -22px rgba(6, 32, 26, 0.45), 0 2px 8px -4px rgba(6, 32, 26, 0.1);
+  --shadow-lg: 0 34px 70px -34px rgba(6, 32, 26, 0.5), 0 10px 26px -18px rgba(6, 32, 26, 0.24);
+  --shadow-brand: 0 16px 30px -16px rgba(21, 116, 88, 0.6);
+  --shadow-rose: 0 16px 30px -16px rgba(200, 63, 118, 0.5);
 
   --font-sans: "Vazirmatn", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-sans);
@@ -153,7 +160,9 @@
   --gutter: clamp(1rem, 4.5vw, 2.25rem);
   --header-h: 4rem;
   --announce-h: 2.5rem;
-  --bottom-nav-h: 4.25rem;
+  /* Floating mobile bar: 3.5rem of touch surface (links keep ≥44px targets),
+     margins + safe-area are added where the bar is positioned. */
+  --bottom-nav-h: 3.5rem;
 
   --ease-out: cubic-bezier(0.22, 0.68, 0.28, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -167,7 +176,7 @@
   --z-dialog: 90;
   --z-toast: 100;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @media (min-width: 48rem) {
@@ -179,5 +188,12 @@
 .on-dark {
   --surface: rgba(255, 255, 255, 0.06);
   --surface-soft: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary);
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --ink-900: var(--on-dark);
+  --ink-800: var(--on-dark);
+  --ink-700: var(--on-dark);
+  --ink-500: var(--on-dark-muted);
+  --ink-400: var(--on-dark-muted);
+  color: var(--on-dark);
 }

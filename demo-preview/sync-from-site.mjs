@@ -66,8 +66,8 @@ const REAL_REPLACEMENTS = [
   ["انسان‌رسانه تراز", "انسان‌رسانه"],
   ["رسانه تراز انقلاب", "میم ر"],
   ["رسانه تراز", "میم ر"],
-  ['"theme_color": "#0b3a2e"', '"theme_color": "#0f1729"'],
-  ['"background_color": "#fbf9f4"', '"background_color": "#0f1729"'],
+  // theme/background colors intentionally pass through unchanged: the demo
+  // follows the production green identity (#0b3a2e on #fbf9f4).
   // admin credential hints (login.html / admin.html)
   ['حساب مدیر: <code dir="ltr">admin@mim-r.ir</code> / <code dir="ltr">Admin12345!</code>',
    'حساب مدیر نمایشی: <code dir="ltr">admin@mim-r.demo</code> — رمز عبور از متغیر محیطی <code dir="ltr">DEMO_ADMIN_PASSWORD</code> روی سرور خوانده می‌شود.'],

@@ -34,8 +34,12 @@
   font-size: max(0.78rem, 12px);
 }
 
+/* Bottom-nav labels stay at the 12px legibility floor; the slimming comes
+   from the floating bar's padding, icon size and radius — every link keeps
+   a ≥44px touch target (min-block-size in 03-layout.css). */
 .bottom-nav__link {
   font-size: max(0.74rem, 12px);
+  min-block-size: 44px;
 }
 
 .filter-result,
