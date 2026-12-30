@@ -26,6 +26,10 @@
   color: var(--on-dark); overflow: clip;
 }
 .festival-band .section-head h2 { color: var(--on-dark); }
+/* .festival-intro sits outside .section-head: its heading needs the
+   on-dark colour explicitly or it renders dark-on-dark in the band */
+.festival-band .festival-intro h2 { color: var(--on-dark); }
+.festival-band .eyebrow { color: var(--green-200); }
 .festival-band .lead { color: var(--on-dark-muted); }
 .festival-cards { display: grid; gap: var(--space-sm); margin-block-start: var(--space-lg); }
 @media (min-width: 48rem) { .festival-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

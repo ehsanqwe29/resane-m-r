@@ -21,7 +21,7 @@
 .page-head .lead { max-inline-size: 42rem; margin-block-start: 1rem; line-height: 1.9; }
 
 .card, .book-card, .gallery-item, .festival-card, .event-card, .product-card {
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+  transition: transform var(--dur-2) var(--ease-emphasized), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
 @media (hover: hover) and (min-width: 48rem) {
   .gallery-item:hover, .festival-card:hover, .event-card:hover, .card:hover, .product-card:hover {

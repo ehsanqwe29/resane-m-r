@@ -58,9 +58,10 @@
 .btn--ghost:hover { background: rgba(21, 116, 88, 0.08); color: var(--green-800); }
 
 .btn--on-dark {
-  background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff;
+  /* solid step above the surface it sits on — never translucent */
+  background: var(--chrome-bg-raise); border-color: rgba(255,255,255,0.28); color: #fff;
 }
-.btn--on-dark:hover { background: rgba(255,255,255,0.18); color: #fff; }
+.btn--on-dark:hover { background: var(--green-700); color: #fff; }
 
 .btn--festival {
   background: linear-gradient(150deg, var(--green-700), var(--green-900));
@@ -111,6 +112,10 @@
   display: grid; place-items: center;
   inline-size: 2.75rem; block-size: 2.75rem; border-radius: var(--radius-sm);
   background: var(--green-50); color: var(--green-700); border: 1px solid var(--green-100);
+  transition: transform var(--dur-2) var(--ease-emphasized), background-color var(--dur-2) var(--ease-out);
+}
+@media (hover: hover) {
+  .card--interactive:hover .card__icon { transform: translateY(-2px) scale(1.05); }
 }
 .card__icon svg { inline-size: 1.35rem; block-size: 1.35rem; }
 .card__icon--rose { background: var(--rose-50); color: var(--rose-600); border-color: var(--rose-100); }
@@ -140,7 +145,11 @@
   font-size: var(--fs-xs); font-weight: 600;
   transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
 }
-.chip:hover { background: var(--green-50); border-color: var(--green-200); color: var(--green-900); }
+.chip {
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.chip:hover { background: var(--green-50); border-color: var(--green-200); color: var(--green-900); transform: translateY(-1px); }
+.chip:active { transform: scale(0.97); }
 .chip[aria-pressed="true"], .chip.is-active { background: var(--green-800); border-color: var(--green-800); color: #fff; }
 
 .tag {
@@ -277,7 +286,12 @@ select.field__control {
 /* --- dialog / lightbox ---------------------------------------------------- */
 
 dialog { border: 0; padding: 0; background: transparent; color: var(--text-primary); max-inline-size: min(92vw, 46rem); inline-size: 100%; }
-dialog::backdrop { background: rgba(5, 32, 26, 0.55); backdrop-filter: blur(3px); }
+dialog::backdrop { background: rgba(5, 32, 26, 0.55); }
+dialog[open] .dialog__panel { animation: dialog-in var(--dur-3) var(--ease-emphasized) both; }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
 .dialog__panel {
   display: grid; gap: var(--space-sm); padding: var(--space-md);
   border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line);
@@ -311,6 +325,7 @@ dialog::backdrop { background: rgba(5, 32, 26, 0.55); backdrop-filter: blur(3px)
   animation: toast-in var(--dur-2) var(--ease-out);
 }
 .toast--error { background: var(--rose-50); border-color: var(--rose-200); color: var(--rose-700); }
+.toast.is-leaving { opacity: 0; transform: translateY(4px); transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
 
 /* --- tables --------------------------------------------------------------- */
@@ -323,6 +338,8 @@ dialog::backdrop { background: rgba(5, 32, 26, 0.55); backdrop-filter: blur(3px)
 .table { min-inline-size: 30rem; font-size: var(--fs-sm); }
 .table th, .table td { padding: 0.7rem 0.9rem; text-align: start; border-block-end: 1px solid var(--line); }
 .table thead th { background: var(--surface-muted); color: var(--ink-700); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.table tbody tr { transition: background-color var(--dur-1) var(--ease-out); }
+@media (hover: hover) { .table tbody tr:hover { background: var(--green-50); } }
 .table tbody tr:last-child td { border-block-end: 0; }
 .table tfoot td { font-weight: 800; background: var(--green-50); color: var(--ink-900); }
 .table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -349,7 +366,15 @@ dialog::backdrop { background: rgba(5, 32, 26, 0.55); backdrop-filter: blur(3px)
 /* --- reveal --------------------------------------------------------------- */
 
 .js-reveal { opacity: 1; }
-.js .js-reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out); }
+/* unified reveal: --reveal-delay is set by app.js per sibling group
+   (staggered, capped), and cleared once the entrance has played so
+   hover transitions on the same element stay responsive. */
+.js .js-reveal {
+  opacity: 0;
+  transform: translateY(var(--reveal-y, 16px));
+  transition: opacity var(--dur-3) var(--ease-emphasized), transform var(--dur-3) var(--ease-emphasized);
+  transition-delay: var(--reveal-delay, 0ms);
+}
 .js .js-reveal.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js .js-reveal { opacity: 1; transform: none; } }
 

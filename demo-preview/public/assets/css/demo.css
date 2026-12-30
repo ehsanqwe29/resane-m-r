@@ -16,7 +16,9 @@
   gap: 0.5rem;
   flex-wrap: wrap;
   padding: 0.45rem 0.9rem;
-  background: #0b3a2e;
+  /* deepest brand green: sits above the (now green) site header and is
+     separated from it by the gold rule, so the demo strip stays distinct */
+  background: #05201a;
   color: #f4f9f6;
   border-bottom: 2px solid #c9a227;
   font-size: 0.8rem;
